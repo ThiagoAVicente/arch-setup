@@ -8,6 +8,16 @@ hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized" }))
+-- Hide/show the focused window in screenshots and screen sharing (drawn black
+-- there); the bar's eye-off counter (quickshell HiddenWindows) is pinged to re-check
+hl.bind(
+	mainMod .. " + SHIFT + M",
+	hl.dsp.exec_cmd(
+		"hyprctl dispatch 'hl.dsp.window.set_prop({ prop = \"no_screen_share\", value = \"toggle\" })' && "
+			.. qs
+			.. " noshare"
+	)
+)
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + T", hl.dsp.window.float())
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(qs .. " launcher"))
@@ -99,6 +109,9 @@ hl.bind(
 	)
 )
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(os.getenv("HOME") .. "/scripts/record-toggle.sh"))
+-- Show workspace numbers on the bar while Super is held (quickshell/shell.qml)
+hl.bind("Super_L", hl.dsp.global("quickshell:mod"))
+hl.bind("Super_R", hl.dsp.global("quickshell:mod"))
 hl.bind("ALT + Tab", hl.dsp.exec_cmd("pkill -SIGUSR1 hyprexpose"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("playerctl -p spotify play-pause"))

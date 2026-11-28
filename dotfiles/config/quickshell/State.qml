@@ -25,6 +25,8 @@ QtObject {
         // Nothing saved yet
         onLoadFailed: loaded = true
     }
+    // Super held (GlobalShortcut in shell.qml); the bar shows workspace numbers meanwhile
+    property bool modHeld: false
     // Workspace number drawer on unfocused monitors (bar/popouts/WorkspaceTag.qml),
     // switched from the bar and kept across restarts
     property bool workspaceTags: true

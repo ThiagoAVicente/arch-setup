@@ -31,7 +31,7 @@ Item {
         id: check
         command: ["sh", "-c", "fuser /dev/video* >/dev/null 2>&1"]
         onExited: code => {
-            root.active = code === 0; console.warn("CAMTEST", root.active)
+            root.active = code === 0
             // an event arrived mid-check: re-check so a fast open+close isn't stuck on
             if (root.pending) { root.pending = false; check.running = true }
         }

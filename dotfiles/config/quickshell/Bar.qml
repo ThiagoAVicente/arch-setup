@@ -433,6 +433,7 @@ Scope {
                             Layout.alignment: Qt.AlignCenter
                             vertical: perScreen.vertical
                         }
+                        HiddenWindowsWidget { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         NowPlayingWidget {
                             Layout.alignment: Qt.AlignCenter
                             vertical: perScreen.vertical
@@ -479,7 +480,12 @@ Scope {
                         Item { Layout.preferredWidth: perScreen.vertical ? 1 : 10; Layout.preferredHeight: perScreen.vertical ? 10 : 1 }
                         AccentButton { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         NotificationsToggle { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
-                        WorkspaceTagsToggle { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
+                        DisplaysWidget {
+                            Layout.alignment: Qt.AlignCenter
+                            vertical: perScreen.vertical
+                            popoutOpen: barScope.openPopout === "displays" && barScope.popoutScreen === perScreen.modelData
+                            onTogglePopout: barScope.togglePopout("displays", perScreen.modelData)
+                        }
                         BarLightToggle { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                     }
                 }
@@ -668,7 +674,11 @@ Scope {
                                 spacing: 4
                                 AccentButton { vertical: false }
                                 NotificationsToggle { vertical: false }
-                                WorkspaceTagsToggle { vertical: false }
+                                DisplaysWidget {
+                                    vertical: false
+                                    popoutOpen: barScope.openPopout === "displays" && barScope.popoutScreen === perScreen.modelData
+                                    onTogglePopout: barScope.togglePopout("displays", perScreen.modelData)
+                                }
                                 BarLightToggle { vertical: false }
                             }
                         }
@@ -742,6 +752,7 @@ Scope {
         if (openPopout === "network") _networkLoaded = true
         else if (openPopout === "lyrics") _lyricsLoaded = true
         else if (openPopout === "bluetooth") _bluetoothLoaded = true
+        else if (openPopout === "displays") _displaysLoaded = true
     }
     Variants {
         model: Quickshell.screens
@@ -767,6 +778,22 @@ Scope {
             sourceComponent: BluetoothPopout {
                 screen: modelData
                 isOpen: barScope.openPopout === "bluetooth" && barScope.popoutScreen === modelData
+                anchorLeft: false
+                hub: barScope
+                onCloseRequested: barScope.openPopout = ""
+            }
+        }
+    }
+
+    property bool _displaysLoaded: false
+    Variants {
+        model: Quickshell.screens
+        Loader {
+            required property var modelData
+            active: barScope._displaysLoaded
+            sourceComponent: DisplaysPopout {
+                screen: modelData
+                isOpen: barScope.openPopout === "displays" && barScope.popoutScreen === modelData
                 anchorLeft: false
                 hub: barScope
                 onCloseRequested: barScope.openPopout = ""

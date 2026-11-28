@@ -157,11 +157,11 @@ hl.device({
 	sensitivity = -0.5,
 })
 
--- The PlayStation controller's touchpad would otherwise move the cursor
-hl.device({
-	name = "wireless-controller-touchpad",
-	enabled = false,
-})
+-- PlayStation controller touchpad would move the cursor. Name differs by bus
+-- (BT vs USB); scripts/setup-controller-touchpad.sh covers both via udev.
+for _, n in ipairs({ "wireless-controller-touchpad", "sony-interactive-entertainment-wireless-controller-touchpad" }) do
+	hl.device({ name = n, enabled = false })
+end
 -----------------
 -- RULES       --
 -----------------
@@ -186,4 +186,5 @@ require("parts.keybinds")
 -----------------------
 
 require("monitors")
+require("parts.display_mode")
 require("parts.extra")

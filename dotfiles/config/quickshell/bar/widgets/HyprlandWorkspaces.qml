@@ -14,7 +14,7 @@ import "../.." as Root
 //   has windows              → solid dot in its monitor's colour
 //   empty                    → faint small dot
 // Right after a switch on this monitor the shown workspaces carry their
-// numbers for a moment, then settle back. Hovering numbers every mark.
+// numbers for a moment, then settle back. Hovering, or holding Super, numbers every mark.
 // Root is a Grid positioner so it sizes itself from its children and the bar
 // can read its implicitWidth/implicitHeight directly via the positioner bounds.
 Grid {
@@ -46,7 +46,7 @@ Grid {
     }
 
     HoverHandler { id: hover }
-    readonly property bool numbered: hover.hovered
+    readonly property bool numbered: hover.hovered || Root.State.modHeld
 
     // Flash the numbers when this monitor changes workspace
     readonly property int hereId: Hyprland.monitors.values.find(m => m.name === root.thisMonitor)?.activeWorkspace?.id ?? -1

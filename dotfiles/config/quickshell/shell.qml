@@ -16,6 +16,14 @@ ShellRoot {
 
     Bar { id: bar }
 
+    // Bound to Super_L/Super_R in hypr/parts/keybinds.lua
+    GlobalShortcut {
+        appid: "quickshell"
+        name: "mod"
+        onPressed: Root.State.modHeld = true
+        onReleased: Root.State.modHeld = false
+    }
+
     // Warm the app index and icon theme at startup. DesktopEntries scans
     // lazily on first access; without this the launcher's first open pays
     // ~200ms of scanning (and rebuilds its list once per entry found).
@@ -126,6 +134,7 @@ ShellRoot {
                 if (["launcher", "wallpaper", "powermenu", "todo", "quick"].includes(cmd)) shell.toggleModal(cmd)
                 else if (cmd === "bar") bar.toggleBar()
                 else if (cmd === "recording") Root.Recording.refresh()
+                else if (cmd === "noshare") Root.HiddenWindows.refresh()
             }
         }
     }
