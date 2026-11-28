@@ -134,6 +134,15 @@ Grid {
                     opacity: slot.showNumber ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: 150 } }
                 }
+
+                // Same as Super+N: shown on another monitor -> focus moves there
+                MouseArea {
+                    anchors.centerIn: parent
+                    width: parent.width + 6
+                    height: parent.height + 6
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${slot.wsId} })`)
+                }
             }
         }
     }
