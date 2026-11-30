@@ -42,7 +42,10 @@ end
 -- Multi-GPU / HDMI: HDMI-A-2 hangs off the nvidia dGPU while Intel is the
 -- primary render device, so every HDMI frame is blitted across GPUs.
 -- These keep that blit path sane on nvidia.
-hl.env("AQ_MGPU_NO_EXPLICIT", "1")
+-- Testing without AQ_MGPU_NO_EXPLICIT: with no explicit fence the HDMI flip
+-- can scan out before the cross-GPU blit finishes -> purple/black flashes in
+-- Switchable mode (Discrete is fine: HDMI and the renderer are both nvidia).
+-- hl.env("AQ_MGPU_NO_EXPLICIT", "1")
 hl.env("AQ_FORCE_LINEAR_BLIT", "1")
 
 -- NVIDIA shader cache: the driver caps it at 1GB and prunes beyond that, so
