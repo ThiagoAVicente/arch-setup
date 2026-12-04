@@ -665,6 +665,7 @@ Scope {
                                 VolumeWidget { vertical: false }
                                 NetworkWidget {
                                     vertical: false
+                                    ssidMax: 8 // row must fit the dial's chord
                                     popoutOpen: barScope.openPopout === "network" && barScope.popoutScreen === perScreen.modelData
                                     onTogglePopout: barScope.togglePopout("network", perScreen.modelData)
                                 }

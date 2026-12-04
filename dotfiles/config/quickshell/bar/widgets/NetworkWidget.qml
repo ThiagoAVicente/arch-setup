@@ -8,6 +8,7 @@ Item {
 
     property bool vertical: false
     property bool popoutOpen: false
+    property int ssidMax: 12
     signal togglePopout()
 
     // Vertical: icon-only pill at fixed 30px; Horizontal: sized to content
@@ -95,7 +96,7 @@ Item {
                         else if (strength >= 40) wifiIcon.text = "󰤢"
                         else if (strength >= 20) wifiIcon.text = "󰤟"
                         else wifiIcon.text = "󰤯"
-                        ssidLabel.text = ssid.length > 12 ? ssid.slice(0, 12) + "…" : ssid
+                        ssidLabel.text = ssid.length > root.ssidMax ? ssid.slice(0, root.ssidMax) + "…" : ssid
                         found = true
                         break
                     }

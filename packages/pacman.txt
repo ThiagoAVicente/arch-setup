@@ -1,3 +1,4 @@
+
 7zip
 acpi
 alsa-utils
@@ -44,6 +45,7 @@ hypridle
 hyprland
 hyprlock
 hyprpicker
+hyprpolkitagent
 hyprpwcenter
 inotify-tools
 intel-media-driver
