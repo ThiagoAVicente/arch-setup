@@ -37,6 +37,8 @@ PLATFORM_PROFILE_ON_BAT=low-power
 # nvidia-powerd takes over when NVIDIA modules are loaded — no conflict
 RUNTIME_PM_ON_AC=auto
 RUNTIME_PM_ON_BAT=auto
+# Keep the Intel WiFi card out of runtime PM — it drops off under heavy load
+RUNTIME_PM_DENYLIST="00:14.3"
 
 # ── NVMe ─────────────────────────────────────────────────────────────
 DISK_DEVICES="nvme0n1"

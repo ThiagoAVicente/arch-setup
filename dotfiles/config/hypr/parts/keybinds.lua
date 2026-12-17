@@ -54,12 +54,6 @@ end
 hl.bind(mainMod .. " + O", hl.dsp.focus({ monitor = "+1" }))
 hl.bind(mainMod .. " + SHIFT + O", hl.dsp.window.move({ monitor = "+1" }))
 
-hl.bind(mainMod .. " + H", hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ workspace = "special:magic", follow = false }))
--- Where Claude puts the windows it opens (browsers, test apps), out of the way
-hl.bind(mainMod .. " + I", hl.dsp.workspace.toggle_special("claude"))
-hl.bind(mainMod .. " + SHIFT + I", hl.dsp.window.move({ workspace = "special:claude", follow = false }))
-
 -- Scroll through workspaces
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "r+1" }))
 hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "r-1" }))

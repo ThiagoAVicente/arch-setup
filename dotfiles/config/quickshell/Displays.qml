@@ -58,9 +58,15 @@ Singleton {
         command: ["hyprctl", "monitors", "all", "-j"]
         stdout: StdioCollector {
             onStreamFinished: {
-                let names = []
-                try { names = JSON.parse(text).map(m => m.name).sort() }
+                let mons = []
+                try { mons = JSON.parse(text) }
                 catch (e) { console.warn("displays: unparsable hyprctl output", e); return }
+                const names = mons.map(m => m.name).sort()
+                // X games (Unity) list only one screen unless Xwayland has a
+                // primary output; Hyprland never sets one. External first.
+                const on = mons.filter(m => !m.disabled)
+                const primary = on.find(m => !m.name.startsWith("eDP")) ?? on[0]
+                if (primary) Quickshell.execDetached(["xrandr", "--output", primary.name, "--primary"])
                 const changed = displays.connected.length > 0
                     && names.join() !== displays.connected.join()
                 displays.connected = names
