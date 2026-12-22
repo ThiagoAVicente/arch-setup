@@ -5,8 +5,8 @@
 // line in the accent colour that glows brighter over loud bands. The
 // side on the screen edge has no wave, and the ends stay calm.
 // Rebuild after editing:
-//   /usr/lib/qt6/bin/qsb --glsl "300 es,330" -o lip.frag.qsb lip.frag
-//   /usr/lib/qt6/bin/qsb --glsl "300 es,330" -o lip.vert.qsb lip.vert
+//   /usr/lib/qt6/bin/qsb --glsl "300 es,330" -o wave.frag.qsb wave.frag
+//   /usr/lib/qt6/bin/qsb --glsl "300 es,330" -o wave.vert.qsb wave.vert
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;

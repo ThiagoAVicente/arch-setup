@@ -42,7 +42,7 @@ Scope {
             // them anyway
             readonly property bool fullscreen: Root.Niri.fullscreenOn(modelData)
             readonly property bool overBar: Root.State.barHidden || Root.BarLayout.isCentered(modelData.name) || fullscreen
-            readonly property int frame: fullscreen ? 0 : Root.Theme.frameWidth
+            readonly property int frame: fullscreen || Root.State.barHidden ? 0 : Root.Theme.frameWidth
             readonly property string barEdge: overBar ? "" : Root.BarLayout.edgeOf(modelData.name)
             readonly property int barDepth: Root.Theme.barThickness + Root.Theme.barWaveRoom
             exclusionMode: ExclusionMode.Ignore
@@ -57,7 +57,7 @@ Scope {
                 id: cover
                 anchors.fill: parent
                 color: "transparent"
-                radius: win.fullscreen ? 0 : Root.Theme.barCorner
+                radius: win.frame > 0 ? Root.Theme.barCorner : 0
                 focus: true
                 opacity: desktop.shown ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }

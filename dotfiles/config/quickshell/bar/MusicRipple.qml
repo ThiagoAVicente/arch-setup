@@ -1,13 +1,13 @@
 import QtQuick
 import "../" as Root
 
-// Music wave on the bar: its inner side (away from the screen edge) swells in
+// Music wave on the bar and the frame's sides: the inner side (away from the screen edge) swells in
 // the bar's colour with the cava bands, mirrored from the middle outwards with
 // the bass in the centre, rimmed in the accent colour that glows over the loud
 // bands. It sinks back into the bar when nothing plays.
 // Sits under the pill, `room` px bigger on every side; the bar window keeps
 // that room reserved so the wave never slips under windows.
-// Drawn on the GPU (lip.frag): the bands are smoothed once in Visualizer and
+// Drawn on the GPU (wave.frag): the bands are smoothed once in Visualizer and
 // each screen only hands them to its shader.
 ShaderEffect {
     id: ripple
@@ -22,12 +22,13 @@ ShaderEffect {
 
     // ── Shader inputs ──────────────────────────────────────────────────
     readonly property vector2d itemSize: Qt.vector2d(width, height)
-    readonly property real room: Root.Theme.barWaveRoom
+    // The frame's sides (Frame.qml) have less of it
+    property real room: Root.Theme.barWaveRoom
     // Tallest swell, rim included, stays inside the room
     readonly property real maxDepth: room - 1
     readonly property real edgeId: ({ top: 0, bottom: 1, left: 2, right: 3, center: 4 })[edge] ?? 0
     // Keep clear of the curves at the bar's ends (Frame.qml draws those)
-    property real inset: Root.Theme.frameWidth - rimWidth / 2 + Root.Theme.barCorner
+    property real inset: Root.Theme.frameWidth - rimWidth + Root.Theme.barCorner
     readonly property real feather: 28
     // Up to two drawers/popouts hanging off this screen's bar: (centre,
     // half width) along the pill; unused slots sit far off
@@ -59,6 +60,6 @@ ShaderEffect {
     // 0: body under the pill, 1: rim and glow over it (Bar.qml has one each)
     property real layerMode: 0
 
-    vertexShader: Qt.resolvedUrl("lip.vert.qsb")
-    fragmentShader: Qt.resolvedUrl("lip.frag.qsb")
+    vertexShader: Qt.resolvedUrl("wave.vert.qsb")
+    fragmentShader: Qt.resolvedUrl("wave.frag.qsb")
 }

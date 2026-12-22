@@ -60,6 +60,8 @@ PanelWindow {
         sat = c.hsvSaturation
         val = c.hsvValue
     }
+    // While dragging; saved on release
+    function show() { Root.Accent.preview(kind, hex) }
     // Typed, pasted or picked; shakes the field if it isn't a colour
     function use(text) {
         if (Root.Accent.apply(kind, text)) load()
@@ -206,7 +208,8 @@ PanelWindow {
                 }
                 Knob { x: root.sat * field.width - width / 2; y: (1 - root.val) * field.height - height / 2 }
                 Dragger {
-                    onMoved: (fx, fy) => { root.sat = fx; root.val = 1 - fy }
+                    onMoved: (fx, fy) => { root.sat = fx; root.val = 1 - fy; root.show() }
+                    onReleased: root.use(root.hex)
                 }
             }
 
@@ -227,7 +230,10 @@ PanelWindow {
                     GradientStop { position: 1;     color: "#ff0000" }
                 }
                 Knob { x: root.hue * strip.width - width / 2; anchors.verticalCenter: parent.verticalCenter }
-                Dragger { onMoved: fx => root.hue = fx }
+                Dragger {
+                    onMoved: fx => { root.hue = fx; root.show() }
+                    onReleased: root.use(root.hex)
+                }
             }
 
             RowLayout {
@@ -286,8 +292,7 @@ PanelWindow {
         }
     }
 
-    // Reports the pointer as 0..1 across its parent; live while dragging,
-    // saved on release
+    // Reports the pointer as 0..1 across its parent
     component Dragger: MouseArea {
         id: dragger
         signal moved(real fx, real fy)
@@ -296,11 +301,9 @@ PanelWindow {
         cursorShape: Qt.CrossCursor
         function report(m) {
             moved(Math.max(0, Math.min(1, m.x / width)), Math.max(0, Math.min(1, m.y / height)))
-            Root.Accent.preview(root.kind, root.hex)
         }
         onPressed: m => report(m)
         onPositionChanged: m => report(m)
-        onReleased: Root.Accent.apply(root.kind, root.hex)
     }
 
     component IconButton: Rectangle {

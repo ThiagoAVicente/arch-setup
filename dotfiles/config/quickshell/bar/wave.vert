@@ -1,5 +1,5 @@
 #version 440
-// Stock ShaderEffect vertex stage, built alongside lip.frag so both share
+// Stock ShaderEffect vertex stage, built alongside wave.frag so both share
 // the same GLSL versions (Qt's built-in one lacks "300 es")
 layout(location = 0) in vec4 qt_Vertex;
 layout(location = 1) in vec2 qt_MultiTexCoord0;
