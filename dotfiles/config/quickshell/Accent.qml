@@ -5,18 +5,24 @@ import Quickshell.Io
 import QtQuick
 import "." as Root
 
-// Colour of the bar's hairline and the music wave's rim. Set from a hex code
-// on the clipboard (bar/widgets/AccentButton.qml) and persisted, so it comes
-// back after a restart. Each colour is also remembered for the wallpaper that
-// was on screen when it was set, and comes back whenever that wallpaper is
-// applied again. A wallpaper with no colour of its own keeps the current one.
+// Colours set from the bar (bar/popouts/ColorsPopout.qml):
+//   accent  the hairline and the music wave's rim
+//   text    the bar's text and icons   } empty = the light/dark theme's own
+//   bg      the bar, frame and drawers }
+// Persisted, and remembered for the wallpaper that was on screen when they
+// were set: they come back whenever it is applied again. A wallpaper with no
+// colours of its own keeps the current ones.
 Singleton {
     id: accent
 
     readonly property color fallback: "#e6383f"
     property color color: fallback
-    // Wallpaper path to the hex set while it was applied
+    property string barText: ""
+    property string barBg: ""
+    // Wallpaper path to the hex set while it was applied, one map per colour
     property var byWallpaper: ({})
+    property var textByWallpaper: ({})
+    property var bgByWallpaper: ({})
 
     readonly property string stateDir:
         (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") || "") + "/.local/state")
@@ -28,11 +34,12 @@ Singleton {
     property string savedWallpaper: ""
     readonly property string wallpaper: Root.State.appliedWallpaper || savedWallpaper
     onWallpaperChanged: {
+        if (![byWallpaper, textByWallpaper, bgByWallpaper].some(m => wallpaper in m)) return
         const hex = parse(byWallpaper[wallpaper])
-        if (hex && hex !== String(color)) {
-            color = hex
-            save()
-        }
+        if (hex) color = hex
+        barText = parse(textByWallpaper[wallpaper]) ?? ""
+        barBg = parse(bgByWallpaper[wallpaper]) ?? ""
+        save()
     }
 
     // "#rgb", "#rrggbb" or "#rrggbbaa", the "#" optional; null if it isn't one
@@ -47,23 +54,45 @@ Singleton {
         return "#" + h.toLowerCase()
     }
 
+    // Shows a colour without saving it (dragging in the picker)
+    function preview(kind, hex) {
+        if (kind === "text") barText = hex
+        else if (kind === "bg") barBg = hex
+        else color = hex
+    }
+
     // Applies and saves `text` if it is a colour, tied to the current
     // wallpaper; returns whether it was
-    function apply(text) {
+    function apply(kind, text) {
         const hex = parse(text)
         if (!hex) return false
-        color = hex
-        if (wallpaper !== "") {
-            const map = Object.assign({}, byWallpaper)
-            map[wallpaper] = hex
-            byWallpaper = map
-        }
-        save()
+        preview(kind, hex)
+        remember(kind, hex)
         return true
     }
 
+    // Back to the theme's own colour
+    function reset(kind) {
+        preview(kind, kind === "accent" ? String(fallback) : "")
+        remember(kind, null)
+    }
+
+    function remember(kind, hex) {
+        if (wallpaper !== "") {
+            const key = ({ text: "textByWallpaper", bg: "bgByWallpaper" })[kind] ?? "byWallpaper"
+            const map = Object.assign({}, accent[key])
+            if (hex) map[wallpaper] = hex
+            else delete map[wallpaper]
+            accent[key] = map
+        }
+        save()
+    }
+
     function save() {
-        store.setText(JSON.stringify({ color: String(color), byWallpaper: byWallpaper }) + "\n")
+        store.setText(JSON.stringify({
+            color: String(color), text: barText, bg: barBg,
+            byWallpaper, textByWallpaper, bgByWallpaper
+        }) + "\n")
     }
 
     FileView {
@@ -77,6 +106,10 @@ Singleton {
             try {
                 const data = JSON.parse(text() || "{}")
                 accent.byWallpaper = data.byWallpaper ?? {}
+                accent.textByWallpaper = data.textByWallpaper ?? {}
+                accent.bgByWallpaper = data.bgByWallpaper ?? {}
+                accent.barText = accent.parse(data.text) ?? ""
+                accent.barBg = accent.parse(data.bg) ?? ""
                 const hex = accent.parse(data.color)
                 if (hex) accent.color = hex
             } catch (e) {

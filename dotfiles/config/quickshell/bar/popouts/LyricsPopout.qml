@@ -28,7 +28,7 @@ PanelWindow {
 
     readonly property string barEdge: Root.BarLayout.dockEdgeOf(screen?.name ?? "")
     readonly property bool barVertical: Root.BarLayout.isVertical(barEdge)
-    readonly property int endInset: Root.Theme.barMarginSide + Root.Theme.barThickness / 2
+    readonly property int endInset: Root.Theme.frameWidth + Root.Theme.barThickness / 2
     anchors {
         top: barEdge === "top"
         bottom: barVertical || barEdge === "bottom"

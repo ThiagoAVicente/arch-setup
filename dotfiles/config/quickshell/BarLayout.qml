@@ -2,7 +2,7 @@ pragma Singleton
 
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
+import "." as Root
 import QtQuick
 
 // Which screen edge the bar sits on, per monitor (keyed by screen name).
@@ -46,7 +46,7 @@ Singleton {
     // Screen of the focused monitor: drawers open there, hanging off that
     // screen's bar
     function focusedScreen() {
-        const name = Hyprland.focusedMonitor?.name
+        const name = Root.Niri.focusedOutput
         for (const s of Quickshell.screens)
             if (s.name === name) return s
         return null

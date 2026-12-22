@@ -1,5 +1,4 @@
 import Quickshell
-import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Shapes
 import "." as Root
@@ -60,17 +59,7 @@ Item {
     // hang from: drop from the screen edge as if the bar were hidden
     readonly property bool barVisible: !Root.State.barHidden && !Root.BarLayout.isCentered(screen?.name ?? "")
         && !realFullscreen
-    // Maximize (fullscreen mode 1) keeps the bar on screen; only mode 2 covers it.
-    // hasFullscreen is true for both, so check each window's mode.
-    readonly property var hyprWs: (screen ? Hyprland.monitorFor(screen) : Hyprland.focusedMonitor)?.activeWorkspace
-    readonly property bool realFullscreen: (hyprWs?.hasFullscreen ?? false)
-        && (hyprWs?.toplevels.values.some(t => t.lastIpcObject?.fullscreen === 2) ?? false)
-    // lastIpcObject only updates on refresh, so refresh on every fullscreen change
-    Connections {
-        target: Hyprland
-        function onRawEvent(event) { if (event.name === "fullscreen") Hyprland.refreshToplevels() }
-    }
-    Component.onCompleted: Hyprland.refreshToplevels()
+    readonly property bool realFullscreen: Root.Niri.fullscreenOn(screen ?? Root.BarLayout.focusedScreen())
     // Start halfway into the pill's border: the outline's stroke then runs on
     // from the bar's border, and the bar leaves a gap in that border here
     readonly property int topY: barVisible

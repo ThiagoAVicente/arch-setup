@@ -1,0 +1,272 @@
+// Port of ../hypr (parts/keybinds.lua, hyprland.lua). niri reloads this on save.
+// Docs: https://niri-wm.github.io/niri/
+
+input {
+    keyboard {
+        xkb {
+            layout "pt"
+        }
+        numlock
+    }
+    touchpad {
+        tap
+        dwt
+        // natural-scroll sets the 3/4-finger swipe direction; the negative factor
+        // keeps two-finger scrolling in windows non-natural
+        natural-scroll
+        scroll-factor horizontal=-1.0 vertical=-1.0
+    }
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+output "eDP-1" {
+    mode "1920x1200@60.000"
+    scale 1
+    position x=0 y=0
+}
+
+layout {
+    gaps 10
+    center-focused-column "never"
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+    default-column-width { proportion 0.5; }
+
+    focus-ring {
+        off
+    }
+    border {
+        width 1
+        active-gradient from="#ffffffee" to="#aaaaaaee" angle=45
+        inactive-color "#595959aa"
+    }
+}
+
+cursor {
+    xcursor-theme "Bibata-Modern-Ice"
+    xcursor-size 30
+    hide-after-inactive-ms 3000
+}
+
+environment {
+    LIBVA_DRIVER_NAME "iHD"
+    QT_QPA_PLATFORM "wayland;xcb"
+    QT_QPA_PLATFORMTHEME "qt6ct"
+    QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+    GTK_THEME "Adwaita:dark"
+    // NVIDIA shader cache limit, see ../hypr/parts/env.lua
+    __GL_SHADER_DISK_CACHE_SIZE "12000000000"
+    __GL_SHADER_DISK_CACHE_SKIP_CLEANUP "1"
+}
+
+prefer-no-csd
+
+// Damping below 1 overshoots a little; the rest stay at niri's defaults
+animations {
+    workspace-switch {
+        spring damping-ratio=0.85 stiffness=700 epsilon=0.0001
+    }
+    horizontal-view-movement {
+        spring damping-ratio=0.85 stiffness=700 epsilon=0.0001
+    }
+    window-movement {
+        spring damping-ratio=0.8 stiffness=700 epsilon=0.0001
+    }
+    overview-open-close {
+        spring damping-ratio=0.85 stiffness=700 epsilon=0.0001
+    }
+    window-open {
+        duration-ms 250
+        curve "ease-out-expo"
+    }
+    window-close {
+        duration-ms 150
+        curve "ease-out-quad"
+    }
+}
+screenshot-path "~/Pictures/Screenshots/screenshot_%Y-%m-%d_%H-%M-%S.png"
+
+spawn-at-startup "awww-daemon"
+spawn-sh-at-startup "~/scripts/qs-start.sh"
+spawn-sh-at-startup "hypridle -c ~/.config/niri/hypridle.conf"
+spawn-sh-at-startup "~/scripts/game-presence.py"
+spawn-at-startup "wl-clip-persist" "--clipboard" "regular"
+spawn-at-startup "/usr/lib/geoclue-2.0/demos/agent"
+
+window-rule {
+    geometry-corner-radius 10
+    clip-to-geometry true
+}
+
+window-rule {
+    match app-id=r#"^([Ss]potify|pcmanfm|R.float|protonvpn-app|xdg-desktop-portal-gtk|org\.pulseaudio\.pavucontrol|blueman-manager)$"#
+    open-floating true
+    default-column-width { fixed 800; }
+    default-window-height { fixed 500; }
+}
+
+window-rule {
+    match app-id=r#"^steam_app_"#
+    geometry-corner-radius 0
+    border {
+        off
+    }
+}
+
+// Everything opens maximized with gaps. Apps that ask to be maximized
+// themselves (Firefox) would otherwise go edge to edge
+window-rule {
+    open-maximized true
+    open-maximized-to-edges false
+}
+
+// Apps may not start fullscreen, except games and the mirror window
+window-rule {
+    exclude app-id=r#"^steam_app_|^gamescope$|wl_mirror"#
+    open-fullscreen false
+}
+
+// Steam's popups are windows: keep them in the corner and off the keyboard
+window-rule {
+    match app-id="^steam$" title=r#"^notificationtoasts_\d+_desktop$"#
+    open-floating true
+    open-focused false
+    default-floating-position x=10 y=10 relative-to="bottom-right"
+}
+
+// Red border on a window while it is being shared
+window-rule {
+    match is-window-cast-target=true
+    border {
+        width 3
+        active-color "#f38ba8"
+        inactive-color "#7d0d2d"
+    }
+}
+
+// Mirroring (scripts/niri-display.sh) must not steal focus
+window-rule {
+    match app-id="wl_mirror"
+    open-focused false
+}
+
+// Blur shapes come from quickshell; xray would show only the wallpaper
+layer-rule {
+    match namespace="^qs-overlay$"
+    background-effect {
+        xray false
+    }
+}
+
+binds {
+    Mod+F1 { show-hotkey-overlay; }
+
+    // Programs
+    Mod+Return hotkey-overlay-title="Terminal" { spawn "kitty"; }
+    Mod+D hotkey-overlay-title="Launcher" { spawn-sh "~/scripts/qs-cmd.sh launcher"; }
+    Mod+A hotkey-overlay-title="Todo" { spawn-sh "~/scripts/qs-cmd.sh todo"; }
+    Mod+Space hotkey-overlay-title="Quick access" { spawn-sh "~/scripts/qs-cmd.sh quick"; }
+    Mod+B hotkey-overlay-title="Toggle bar" { spawn-sh "~/scripts/qs-cmd.sh bar"; }
+    Mod+Alt+W hotkey-overlay-title="Wallpapers" { spawn-sh "~/scripts/qs-cmd.sh wallpaper"; }
+    Mod+E hotkey-overlay-title="Files" { spawn "pcmanfm"; }
+    Mod+L hotkey-overlay-title="Lock" { spawn "hyprlock"; }
+    Mod+N hotkey-overlay-title="Toggle wallpaper daemon" { spawn-sh "~/scripts/wallpaper-daemon-toggle.sh"; }
+    Mod+Tab hotkey-overlay-title="Spotify play/pause" { spawn "playerctl" "-p" "spotify" "play-pause"; }
+    Mod+Escape hotkey-overlay-title="Power menu" { spawn-sh "~/scripts/qs-cmd.sh powermenu"; }
+    Ctrl+Alt+Delete { quit; }
+
+    // Windows
+    Mod+Q repeat=false { close-window; }
+    Mod+F { fullscreen-window; }
+    Mod+M { maximize-window-to-edges; }
+    Mod+T { toggle-window-floating; }
+
+    // Focus and move; left/right continue onto the next monitor
+    Mod+Left  { focus-column-or-monitor-left; }
+    Mod+Right { focus-column-or-monitor-right; }
+    Mod+Up    { focus-window-up; }
+    Mod+Down  { focus-window-down; }
+    Mod+Shift+Left  { move-column-left-or-to-monitor-left; }
+    Mod+Shift+Right { move-column-right-or-to-monitor-right; }
+    Mod+Shift+Up    { move-window-up; }
+    Mod+Shift+Down  { move-window-down; }
+    Mod+O       { focus-monitor-next; }
+    Mod+Shift+O { move-window-to-monitor-next; }
+
+    // Workspaces
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+Shift+1 { move-window-to-workspace 1; }
+    Mod+Shift+2 { move-window-to-workspace 2; }
+    Mod+Shift+3 { move-window-to-workspace 3; }
+    Mod+Shift+4 { move-window-to-workspace 4; }
+    Mod+Shift+5 { move-window-to-workspace 5; }
+    Mod+Shift+6 { move-window-to-workspace 6; }
+    Mod+Shift+7 { move-window-to-workspace 7; }
+    Mod+Shift+8 { move-window-to-workspace 8; }
+    Mod+Alt+Left  { focus-workspace-up; }
+    Mod+Alt+Right { focus-workspace-down; }
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-up; }
+    Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-down; }
+
+    Mod+H repeat=false hotkey-overlay-title="Show desktop" { spawn-sh "~/scripts/qs-cmd.sh desktop"; }
+
+    // Scrolling layout (no Hyprland counterpart)
+    Mod+W repeat=false { toggle-overview; }
+    Alt+Tab repeat=false { toggle-overview; }
+    Mod+R { switch-preset-column-width; }
+    Mod+C { center-column; }
+    Mod+Shift+F { maximize-column; }
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Plus  { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Plus  { set-window-height "+10%"; }
+    Mod+Comma  { consume-or-expel-window-left; }
+    Mod+Period { consume-or-expel-window-right; }
+    Mod+X { toggle-column-tabbed-display; }
+    Mod+Shift+WheelScrollDown { focus-column-right; }
+    Mod+Shift+WheelScrollUp   { focus-column-left; }
+
+    // Capture
+    Ctrl+Shift+S { screenshot; }
+    Print { screenshot-screen; }
+    Mod+Shift+C hotkey-overlay-title="Color picker" { spawn-sh "~/scripts/pick-color.sh"; }
+    Mod+Shift+V hotkey-overlay-title="Toggle region recording" { spawn-sh "~/scripts/record-toggle.sh"; }
+
+    // Pick "niri Dynamic Cast Target" when sharing, then switch what it shows
+    Mod+P hotkey-overlay-title="Share focused window" { set-dynamic-cast-window; }
+    Mod+Shift+P hotkey-overlay-title="Share focused monitor" { set-dynamic-cast-monitor; }
+    Mod+Ctrl+P hotkey-overlay-title="Share nothing" { clear-dynamic-cast-target; }
+
+    // Lets the focused app (game, VM) receive niri's keys
+    Mod+Shift+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+    // Media keys
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute        allow-when-locked=true repeat=false { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioMicMute     allow-when-locked=true repeat=false { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "5%+"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "5%-"; }
+    XF86AudioNext  allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioPrev  allow-when-locked=true { spawn "playerctl" "previous"; }
+    XF86AudioPlay  allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioPause allow-when-locked=true { spawn "playerctl" "play-pause"; }
+}
+
+// Opening an app that is already running (Discord, Spotify, ...) goes to its
+// window. niri otherwise ignores these requests, or only marks it urgent.
+debug {
+    honor-xdg-activation-with-invalid-serial
+}

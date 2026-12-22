@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import QtQuick
 import "../.." as Root
 
@@ -15,12 +14,11 @@ PanelWindow {
     id: root
 
     readonly property string monitorName: screen?.name ?? ""
-    readonly property var monitor: Hyprland.monitors.values.find(m => m.name === root.monitorName) ?? null
-    readonly property int workspaceId: monitor?.activeWorkspace?.id ?? -1
+    readonly property int workspaceIdx: Root.Niri.activeOn(monitorName)?.idx ?? -1
     readonly property bool isOpen: Root.MonitorColors.order.length > 1
-        && Hyprland.focusedMonitor !== null
-        && Hyprland.focusedMonitor.name !== monitorName
-        && workspaceId > 0
+        && Root.Niri.focusedOutput !== ""
+        && Root.Niri.focusedOutput !== monitorName
+        && workspaceIdx > 0
         && !Root.State.barHidden
         && !Root.BarLayout.isCentered(monitorName)
 
@@ -72,7 +70,7 @@ PanelWindow {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         opacity: goo.contentOpacity
-        text: root.workspaceId > 0 ? root.workspaceId : ""
+        text: root.workspaceIdx > 0 ? root.workspaceIdx : ""
         color: Root.MonitorColors.of(root.monitorName)
         font.family: Root.Theme.fontFamily
         font.pixelSize: 24

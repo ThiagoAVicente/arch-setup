@@ -33,14 +33,6 @@ Singleton {
         }
         return out
     }
-    // Loudest softened band this frame: the wave's outer side runs on
-    // peak - level, the inverse of the inner side, and settles with it
-    readonly property real peak: {
-        let m = 0
-        for (const v of packed) m = Math.max(m, v.x, v.y, v.z, v.w)
-        return m
-    }
-
     Process {
         id: cava
         running: viz.playing

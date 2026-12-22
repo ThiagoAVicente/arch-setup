@@ -112,6 +112,10 @@ Scope {
     PanelWindow {
         id: osdWindow
         visible: false
+        BackgroundEffect.blurRegion: Region {
+            x: capsule.x; y: capsule.y; width: capsule.width; height: capsule.height
+            radius: 21
+        }
         exclusiveZone: 0
         WlrLayershell.namespace: "qs-overlay"
 

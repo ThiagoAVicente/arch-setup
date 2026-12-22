@@ -7,7 +7,7 @@ singleton Theme 1.0 Theme.qml
 singleton Accent 1.0 Accent.qml
 singleton MonitorColors 1.0 MonitorColors.qml
 singleton Displays 1.0 Displays.qml
-singleton HiddenWindows 1.0 HiddenWindows.qml
+singleton Niri 1.0 Niri.qml
 singleton Lyrics 1.0 Lyrics.qml
 singleton IconMaps 1.0 IconMaps.qml
 singleton NotifTimeout 1.0 NotifTimeout.qml
@@ -18,5 +18,6 @@ Launcher 1.0 Launcher.qml
 WallpaperSelector 1.0 WallpaperSelector.qml
 PowerMenu 1.0 PowerMenu.qml
 Todo 1.0 Todo.qml
+Desktop 1.0 Desktop.qml
 QuickAccess 1.0 QuickAccess.qml
 LiquidSurface 1.0 LiquidSurface.qml

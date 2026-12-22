@@ -7,7 +7,6 @@
 // by ~/scripts/qs-start.sh
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 import QtQuick
 import "." as Root
 
@@ -15,14 +14,7 @@ ShellRoot {
     id: shell
 
     Bar { id: bar }
-
-    // Bound to Super_L/Super_R in hypr/parts/keybinds.lua
-    GlobalShortcut {
-        appid: "quickshell"
-        name: "mod"
-        onPressed: Root.State.modHeld = true
-        onReleased: Root.State.modHeld = false
-    }
+    Desktop { id: desktop; yieldKeyboard: shell.activeModal !== "" }
 
     // Warm the app index and icon theme at startup. DesktopEntries scans
     // lazily on first access; without this the launcher's first open pays
@@ -133,8 +125,9 @@ ShellRoot {
                 const cmd = data.trim()
                 if (["launcher", "wallpaper", "powermenu", "todo", "quick"].includes(cmd)) shell.toggleModal(cmd)
                 else if (cmd === "bar") bar.toggleBar()
+                else if (cmd === "desktop") desktop.toggle()
+                else if (cmd === "colors") bar.togglePopout("colors", Root.BarLayout.focusedScreen())
                 else if (cmd === "recording") Root.Recording.refresh()
-                else if (cmd === "noshare") Root.HiddenWindows.refresh()
             }
         }
     }

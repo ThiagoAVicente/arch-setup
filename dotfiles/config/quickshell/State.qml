@@ -25,8 +25,6 @@ QtObject {
         // Nothing saved yet
         onLoadFailed: loaded = true
     }
-    // Super held (GlobalShortcut in shell.qml); the bar shows workspace numbers meanwhile
-    property bool modHeld: false
     // Workspace number drawer on unfocused monitors (bar/popouts/WorkspaceTag.qml),
     // switched from the bar and kept across restarts
     property bool workspaceTags: true
@@ -42,25 +40,6 @@ QtObject {
         onLoaded: {
             try { state.workspaceTags = JSON.parse(text() || "{}").on !== false }
             catch (e) { console.warn("workspace tags: ignoring unparsable", path, e) }
-            loaded = true
-        }
-        // Nothing saved yet
-        onLoadFailed: loaded = true
-    }
-    // Light mode (Theme.qml), switched from the bar and kept across restarts
-    property bool lightMode: false
-    onLightModeChanged: if (lightStore.loaded) lightStore.setText(JSON.stringify({ light: lightMode }) + "\n")
-    property FileView lightStore: FileView {
-        property bool loaded: false
-        path: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") || "") + "/.local/state")
-            + "/quickshell/light-mode.json"
-        blockLoading: true
-        blockWrites: true
-        atomicWrites: true
-        printErrors: false
-        onLoaded: {
-            try { state.lightMode = JSON.parse(text() || "{}").light === true }
-            catch (e) { console.warn("light mode: ignoring unparsable", path, e) }
             loaded = true
         }
         // Nothing saved yet

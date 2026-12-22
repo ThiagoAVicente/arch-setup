@@ -2,19 +2,19 @@ pragma Singleton
 
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 import QtQuick
 
 // What the screens do when another monitor is plugged in, picked from the bar
 // (bar/popouts/DisplaysPopout.qml): extend | mirror | laptop | external, and
 // in extend which side of the laptop the other monitor sits on.
-// Saved where hypr/parts/display_mode.lua reads it; a Hyprland reload applies it.
+// Applied by ~/scripts/niri-display.sh; niri forgets it on restart, so the
+// saved mode is applied again at startup.
 Singleton {
     id: displays
 
     readonly property var modes: ["extend", "mirror", "laptop", "external"]
     property string mode: "extend"
-    // left | right | above | below; empty keeps the nwg-displays layout
+    // left | right | above | below; empty keeps the default, right
     readonly property var sides: ["left", "right", "above", "below"]
     property string side: ""
     // Plugged-in outputs, switched off or mirrored ones included
@@ -27,7 +27,7 @@ Singleton {
         save()
     }
 
-    // Picking the current side again goes back to the nwg-displays layout
+    // Picking the current side again goes back to the default
     function setSide(s) {
         side = s === side || !sides.includes(s) ? "" : s
         save()
@@ -38,7 +38,9 @@ Singleton {
         reload()
     }
 
-    function reload() { Quickshell.execDetached(["hyprctl", "reload"]) }
+    function reload() {
+        Quickshell.execDetached([Quickshell.env("HOME") + "/scripts/niri-display.sh", mode, side])
+    }
 
     property FileView store: FileView {
         path: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") || "") + "/.local/state")
@@ -55,22 +57,21 @@ Singleton {
     }
 
     property Process probe: Process {
-        command: ["hyprctl", "monitors", "all", "-j"]
+        command: ["niri", "msg", "-j", "outputs"]
         stdout: StdioCollector {
             onStreamFinished: {
                 let mons = []
-                try { mons = JSON.parse(text) }
-                catch (e) { console.warn("displays: unparsable hyprctl output", e); return }
+                try { mons = Object.values(JSON.parse(text)) }
+                catch (e) { console.warn("displays: unparsable niri output", e); return }
                 const names = mons.map(m => m.name).sort()
                 // X games (Unity) list only one screen unless Xwayland has a
-                // primary output; Hyprland never sets one. External first.
-                const on = mons.filter(m => !m.disabled)
+                // primary output; niri never sets one. External first.
+                const on = mons.filter(m => m.logical)
                 const primary = on.find(m => !m.name.startsWith("eDP")) ?? on[0]
                 if (primary) Quickshell.execDetached(["xrandr", "--output", primary.name, "--primary"])
-                const changed = displays.connected.length > 0
-                    && names.join() !== displays.connected.join()
+                const changed = names.join() !== displays.connected.join()
                 displays.connected = names
-                // A monitor came or went: re-evaluate the mode against what is
+                // Startup, or a monitor came or went: re-evaluate the mode against what is
                 // plugged in now. Never leaves "external only" with no screen on.
                 if (changed && (displays.mode !== "extend" || displays.side)) displays.reload()
             }
@@ -78,10 +79,10 @@ Singleton {
     }
 
     property Connections events: Connections {
-        target: Hyprland
-        function onRawEvent(event) {
-            if (event.name === "monitoradded" || event.name === "monitorremoved") displays.probe.running = true
-        }
+        // shortcut: unplugging a monitor that is switched off goes unnoticed until
+        // the next screen change; poll niri's outputs if that matters
+        target: Quickshell
+        function onScreensChanged() { displays.probe.running = true }
     }
 
     Component.onCompleted: probe.running = true

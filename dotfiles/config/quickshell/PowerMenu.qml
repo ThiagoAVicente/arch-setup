@@ -40,6 +40,16 @@ Scope {
         color: "transparent"
         focusable: true
         WlrLayershell.namespace: "qs-overlay"
+        BackgroundEffect.blurRegion: Region {
+            regions: {
+                const areas = []
+                for (let i = 0; i < tiles.count; i++) {
+                    const t = tiles.itemAt(i)
+                    if (t) areas.push(t.blurRegion)
+                }
+                return areas
+            }
+        }
 
         TextInput {
             id: focusInput
@@ -107,6 +117,7 @@ Scope {
             opacity: 0
 
             Repeater {
+                id: tiles
                 model: powermenu.options
 
                 Rectangle {
@@ -115,6 +126,11 @@ Scope {
                     required property var modelData
 
                     readonly property bool isSel: index === powermenu.selectedIndex
+                    readonly property Region blurRegion: Region {
+                        x: tileRow.x + tile.x; y: tileRow.y + tile.y + (tile.isSel ? -3 : 0)
+                        width: tile.width; height: tile.height
+                        radius: 18
+                    }
 
                     width: 64
                     height: 64

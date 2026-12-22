@@ -19,6 +19,8 @@ PanelWindow {
     required property real grabAcross
     // Slot the pill drops into if released now
     property rect targetRect: fromRect
+    // Square on a screen edge, round for the widget in the middle
+    readonly property real targetRadius: targetRect.width === targetRect.height ? targetRect.width / 2 : 0
 
     signal landed()
 
@@ -91,7 +93,7 @@ PanelWindow {
         y: ghost.targetRect.y
         width: ghost.targetRect.width
         height: ghost.targetRect.height
-        radius: Math.min(width, height) / 2
+        radius: ghost.targetRadius
         color: Qt.rgba(1, 1, 1, 0.04)
         border.color: Qt.rgba(1, 1, 1, 0.22)
         border.width: 1
@@ -165,6 +167,7 @@ PanelWindow {
         ParallelAnimation {
             NumberAnimation { target: pill; property: "x"; to: ghost.targetRect.x; duration: 220; easing.type: Easing.OutCubic }
             NumberAnimation { target: pill; property: "y"; to: ghost.targetRect.y; duration: 220; easing.type: Easing.OutCubic }
+            NumberAnimation { target: pill; property: "radius"; to: ghost.targetRadius; duration: 260; easing.type: Easing.OutCubic }
             NumberAnimation { target: pill; property: "width"; to: ghost.targetRect.width; duration: 260; easing.type: Easing.OutCubic }
             NumberAnimation { target: pill; property: "height"; to: ghost.targetRect.height; duration: 260; easing.type: Easing.OutCubic }
         }

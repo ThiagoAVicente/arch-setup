@@ -145,7 +145,7 @@ Item {
                 } else if (id.includes("spotify")) {
                     // Raise via MPRIS (works even when window is hidden in tray)
                     clickRunner.command = ["sh", "-c",
-                        "playerctl -p spotify raise 2>/dev/null || (hyprctl clients -j | grep -qi '\"class\": \"[Ss]potify\"' && hyprctl dispatch focuswindow class:Spotify) || spotify"]
+                        "playerctl -p spotify raise 2>/dev/null || niri msg action focus-window --id \"$(niri msg -j windows | jq -er 'first(.[] | select(.app_id // \"\" | test(\"^spotify$\"; \"i\"))).id')\" 2>/dev/null || spotify"]
                     clickRunner.running = true
                 } else {
                     item.activate()

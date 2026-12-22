@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import Quickshell.Services.SystemTray
 import QtQuick
 import QtQuick.Layouts
@@ -60,7 +59,7 @@ Scope {
             // Real bar hidden: the ghost is carrying it
             property bool carried: false
             // Grip held: the bar window covers the whole screen so the pointer
-            // never leaves it. Hyprland drops the press grab when the cursor
+            // never leaves it. Hyprland dropped the press grab when the cursor
             // leaves a layer surface over a workspace that has no windows yet.
             property bool holding: false
             // Ghost has unfurled into the new slot: the bar window shrinks back
@@ -185,6 +184,15 @@ Scope {
                 }
             }
 
+            Frame {
+                screen: perScreen.modelData
+                edge: perScreen.edge
+                barReserved: hBar.visible
+                barOn: hBar.visible && !perScreen.carried
+                // Windows start just past the wave's reach (plus niri's gap)
+                barZone: hBar.depth - 10
+            }
+
             PanelWindow {
                 id: hBar
                 screen: perScreen.modelData
@@ -198,13 +206,13 @@ Scope {
                 }
                 // Full length along the edge even before the compositor
                 // stretches it, so a re-anchor never renders a stub of a bar
-                // Across: the pill with the wave's room on both sides
-                readonly property int depth: barScope.barThickness + 2 * Root.Theme.barWaveRoom
+                // Across: the bar with the wave's room on its inner side
+                readonly property int depth: barScope.barThickness + Root.Theme.barWaveRoom
                 implicitWidth: perScreen.fullSurface || !perScreen.vertical ? perScreen.modelData.width : depth
                 implicitHeight: perScreen.fullSurface || perScreen.vertical ? perScreen.modelData.height : depth
                 color: "transparent"
-                // Windows start just past the wave's reach (plus Hyprland's gap)
-                exclusiveZone: depth - 10
+                // Frame.qml keeps the windows off it
+                exclusionMode: ExclusionMode.Ignore
                 // No compositor layer anim: re-anchoring on drop must not slide
                 WlrLayershell.namespace: "qs-drawer"
 
@@ -222,8 +230,26 @@ Scope {
                     y: perScreen.vertical ? side : (perScreen.edge === "bottom" ? parent.height - gap - height : gap)
                     width: perScreen.vertical ? barScope.barThickness : parent.width - 2 * side
                     height: perScreen.vertical ? parent.height - 2 * side : barScope.barThickness
-                    radius: Math.min(width, height) / 2
-                    color: Root.Theme.barBg
+                    color: "transparent"
+
+                    // Body in two pieces: the hairline's row stops short of both
+                    // ends, where the frame's corner curves show (Frame.qml)
+                    Rectangle {
+                        z: -1
+                        color: Root.Theme.barBg
+                        x: perScreen.vertical && !barPill.innerIsFar ? barPill.bw : 0
+                        y: !perScreen.vertical && !barPill.innerIsFar ? barPill.bw : 0
+                        width: parent.width - (perScreen.vertical ? barPill.bw : 0)
+                        height: parent.height - (perScreen.vertical ? 0 : barPill.bw)
+                    }
+                    Rectangle {
+                        z: -1
+                        color: Root.Theme.barBg
+                        x: !perScreen.vertical ? barPill.edgeInset : barPill.innerIsFar ? parent.width - barPill.bw : 0
+                        y: perScreen.vertical ? barPill.edgeInset : barPill.innerIsFar ? parent.height - barPill.bw : 0
+                        width: perScreen.vertical ? barPill.bw : parent.width - 2 * barPill.edgeInset
+                        height: perScreen.vertical ? parent.height - 2 * barPill.edgeInset : barPill.bw
+                    }
 
                     // Hidden while the ghost carries it. Opacity only: an invisible
                     // item would cancel the grip's pointer grab mid-drag
@@ -248,7 +274,7 @@ Scope {
                         NumberAnimation { target: barPill; property: "slide"; to: 0; duration: 260; easing.type: Easing.OutCubic }
                     }
 
-                    // Music wave around both long sides, under the pill
+                    // Music wave along the inner side, under the bar
                     MusicRipple {
                         z: -1
                         edge: perScreen.edge
@@ -273,53 +299,12 @@ Scope {
                         height: barPill.height + 2 * room
                     }
 
-                    // Inset top highlight for glass depth without a second border.
-                    // Goes while the wave is out, its rim takes that edge
-                    Rectangle {
-                        visible: !perScreen.vertical && !Root.Visualizer.playing
-                        anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: 1; leftMargin: parent.radius; rightMargin: parent.radius }
-                        height: 1
-                        color: Root.Theme.panelHi
-                    }
-
-                    // Hairline drawn separately so its long-side rows can be
-                    // clipped off: the outer side while the music wave is out
-                    // (its rim takes over there), the inner side always, where
-                    // it is redrawn below with gaps for open drawers. Only the
-                    // stretch the wave spans (MusicRipple's inset) is cut, so
-                    // the rounded ends stay whole and meet the rim
                     readonly property int bw: Root.Theme.barBorderWidth
-                    readonly property int edgeInset: 17
+                    // Where the frame's corner curves take over (Frame.qml)
+                    readonly property int edgeInset: Root.Theme.frameWidth - bw / 2 + Root.Theme.barCorner
                     // Inner side (facing the screen) is the far side of the pill
                     readonly property bool innerIsFar: perScreen.edge === "top" || perScreen.edge === "left"
-                    Repeater {
-                        model: 3
-                        Item {
-                            required property int index
-                            readonly property int len: perScreen.vertical ? barPill.height : barPill.width
-                            // Along the bar: start and length of this stretch
-                            readonly property int a: index === 0 ? 0 : index === 1 ? barPill.edgeInset : len - barPill.edgeInset
-                            readonly property int l: index === 1 ? len - 2 * barPill.edgeInset : barPill.edgeInset
-                            readonly property int cutIn: index === 1 ? barPill.bw : 0
-                            readonly property int cutOut: index === 1 && Root.Visualizer.playing ? barPill.bw : 0
-                            readonly property int lead: barPill.innerIsFar ? cutOut : cutIn
-                            clip: true
-                            x: perScreen.vertical ? lead : a
-                            y: perScreen.vertical ? a : lead
-                            width: perScreen.vertical ? barPill.width - cutIn - cutOut : l
-                            height: perScreen.vertical ? l : barPill.height - cutIn - cutOut
-                            Rectangle {
-                                x: -parent.x
-                                y: -parent.y
-                                width: barPill.width
-                                height: barPill.height
-                                radius: barPill.radius
-                                color: "transparent"
-                                border.color: Root.Theme.barBorder
-                                border.width: barPill.bw
-                            }
-                        }
-                    }
+
                     // Inner straight edge, broken where a drawer or popout hangs
                     // off the bar so its outline carries on from the bar's.
                     // While the wave plays its rim draws this edge instead
@@ -356,8 +341,8 @@ Scope {
                     // ── Start: grip + clock ────────────────────────────────
                     GridLayout {
                         id: startGroup
-                        x: perScreen.vertical ? (parent.width - width) / 2 : 6
-                        y: perScreen.vertical ? 6 : (parent.height - height) / 2
+                        x: perScreen.vertical ? (parent.width - width) / 2 : 12
+                        y: perScreen.vertical ? 12 : (parent.height - height) / 2
                         flow: perScreen.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
                         rows: perScreen.vertical ? -1 : 1
                         columns: perScreen.vertical ? 1 : -1
@@ -433,7 +418,6 @@ Scope {
                             Layout.alignment: Qt.AlignCenter
                             vertical: perScreen.vertical
                         }
-                        HiddenWindowsWidget { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         NowPlayingWidget {
                             Layout.alignment: Qt.AlignCenter
                             vertical: perScreen.vertical
@@ -442,15 +426,15 @@ Scope {
                     }
 
                     // ── Centre: workspaces ─────────────────────────────────
-                    HyprlandWorkspaces {
+                    Workspaces {
                         anchors.centerIn: parent
                         vertical: perScreen.vertical
                     }
 
                     // ── End: tray, status, network, notifications ──────────
                     GridLayout {
-                        x: perScreen.vertical ? (parent.width - width) / 2 : parent.width - width - 8
-                        y: perScreen.vertical ? parent.height - height - 8 : (parent.height - height) / 2
+                        x: perScreen.vertical ? (parent.width - width) / 2 : parent.width - width - 14
+                        y: perScreen.vertical ? parent.height - height - 14 : (parent.height - height) / 2
                         flow: perScreen.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
                         rows: perScreen.vertical ? -1 : 1
                         columns: perScreen.vertical ? 1 : -1
@@ -478,7 +462,12 @@ Scope {
                             onTogglePopout: barScope.togglePopout("bluetooth", perScreen.modelData)
                         }
                         Item { Layout.preferredWidth: perScreen.vertical ? 1 : 10; Layout.preferredHeight: perScreen.vertical ? 10 : 1 }
-                        AccentButton { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
+                        AccentButton {
+                            Layout.alignment: Qt.AlignCenter
+                            vertical: perScreen.vertical
+                            popoutOpen: barScope.openPopout === "colors" && barScope.popoutScreen === perScreen.modelData
+                            onTogglePopout: barScope.togglePopout("colors", perScreen.modelData)
+                        }
                         NotificationsToggle { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         DisplaysWidget {
                             Layout.alignment: Qt.AlignCenter
@@ -486,7 +475,6 @@ Scope {
                             popoutOpen: barScope.openPopout === "displays" && barScope.popoutScreen === perScreen.modelData
                             onTogglePopout: barScope.togglePopout("displays", perScreen.modelData)
                         }
-                        BarLightToggle { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                     }
                 }
             }
@@ -654,7 +642,7 @@ Scope {
                                 lead: 0
                                 onToggleLyrics: barScope.togglePopout("lyrics", perScreen.modelData)
                             }
-                            HyprlandWorkspaces {
+                            Workspaces {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 vertical: false
                             }
@@ -673,14 +661,17 @@ Scope {
                             Row {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 spacing: 4
-                                AccentButton { vertical: false }
+                                AccentButton {
+                                    vertical: false
+                                    popoutOpen: barScope.openPopout === "colors" && barScope.popoutScreen === perScreen.modelData
+                                    onTogglePopout: barScope.togglePopout("colors", perScreen.modelData)
+                                }
                                 NotificationsToggle { vertical: false }
                                 DisplaysWidget {
                                     vertical: false
                                     popoutOpen: barScope.openPopout === "displays" && barScope.popoutScreen === perScreen.modelData
                                     onTogglePopout: barScope.togglePopout("displays", perScreen.modelData)
                                 }
-                                BarLightToggle { vertical: false }
                             }
                         }
 
@@ -754,6 +745,7 @@ Scope {
         else if (openPopout === "lyrics") _lyricsLoaded = true
         else if (openPopout === "bluetooth") _bluetoothLoaded = true
         else if (openPopout === "displays") _displaysLoaded = true
+        else if (openPopout === "colors") _colorsLoaded = true
     }
     Variants {
         model: Quickshell.screens
@@ -795,6 +787,22 @@ Scope {
             sourceComponent: DisplaysPopout {
                 screen: modelData
                 isOpen: barScope.openPopout === "displays" && barScope.popoutScreen === modelData
+                anchorLeft: false
+                hub: barScope
+                onCloseRequested: barScope.openPopout = ""
+            }
+        }
+    }
+
+    property bool _colorsLoaded: false
+    Variants {
+        model: Quickshell.screens
+        Loader {
+            required property var modelData
+            active: barScope._colorsLoaded
+            sourceComponent: ColorsPopout {
+                screen: modelData
+                isOpen: barScope.openPopout === "colors" && barScope.popoutScreen === modelData
                 anchorLeft: false
                 hub: barScope
                 onCloseRequested: barScope.openPopout = ""

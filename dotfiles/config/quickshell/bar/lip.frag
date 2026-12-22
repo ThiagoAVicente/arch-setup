@@ -1,10 +1,9 @@
 #version 440
-// Music wave around the bar (see MusicRipple.qml), drawn per pixel: both long
-// sides of the pill swell in the bar's colour with the cava bands, mirrored
+// Music wave on the bar (see MusicRipple.qml), drawn per pixel: the bar's inner
+// side swells in the bar's colour with the cava bands, mirrored
 // from the middle outwards with the bass in the centre, rimmed with a red
-// line in the accent colour that glows brighter over loud bands. The outer side (facing the screen
-// edge) runs inverted, peak - level, so it swells where the inner side dips.
-// The rounded ends stay calm.
+// line in the accent colour that glows brighter over loud bands. The
+// side on the screen edge has no wave, and the ends stay calm.
 // Rebuild after editing:
 //   /usr/lib/qt6/bin/qsb --glsl "300 es,330" -o lip.frag.qsb lip.frag
 //   /usr/lib/qt6/bin/qsb --glsl "300 es,330" -o lip.vert.qsb lip.vert
@@ -29,10 +28,8 @@ layout(std140, binding = 0) uniform buf {
     // twice, px along the pill
     float feather;
     vec4 gaps;
-    // 32 bands, bass first, already smoothed, and the loudest of them
-    // (Visualizer.qml)
+    // 32 bands, bass first, already smoothed (Visualizer.qml)
     vec4 l0; vec4 l1; vec4 l2; vec4 l3; vec4 l4; vec4 l5; vec4 l6; vec4 l7;
-    float peak;
     vec4 fill;
     // Accent colour (Accent.qml), lightened toward white over loud bands
     vec4 rim;
@@ -57,12 +54,10 @@ float band(int i) {
     return k == 0 ? v.x : k == 1 ? v.y : k == 2 ? v.z : v.w;
 }
 
-// Level at control point k of the mirrored profile (bass in the middle);
-// inverted on the outer side
-float level(int k, bool inner) {
+// Level at control point k of the mirrored profile (bass in the middle)
+float level(int k) {
     k = clamp(k, 0, N - 1);
-    float v = band(k < BANDS ? BANDS - 1 - k : k - BANDS);
-    return inner ? v : max(peak - v, 0.0);
+    return band(k < BANDS ? BANDS - 1 - k : k - BANDS);
 }
 
 bool circle() { return edgeId > 3.5; }
@@ -87,42 +82,41 @@ float opening(float u) {
     return f;
 }
 
-// Depth at control point k, tapering to nothing at both ends; drawers only
-// open gaps on the inner side
-float tip(int k, bool inner) {
+// Depth at control point k, tapering to nothing at both ends; drawers
+// open gaps in it
+float tip(int k) {
     k = clamp(k, 0, N - 1);
     float u = gInset + float(k) * span() / float(N - 1);
     // max(): sin(PI) comes out a hair below zero in float, and sqrt of that
     // is NaN. Round the circle there are no ends to taper into
     float taper = circle() ? 1.0
-        : max(sin(PI * float(k) / float(N - 1)), 0.0) * (inner ? opening(u) * (1.0 - innerQuiet) : 1.0);
-    return sqrt(taper) * (1.0 + level(k, inner) * maxDepth);
+        : max(sin(PI * float(k) / float(N - 1)), 0.0) * opening(u) * (1.0 - innerQuiet);
+    return sqrt(taper) * (1.0 + level(k) * maxDepth);
 }
 
 // Quadratic B-spline through the tips (the curve through their midpoints)
-float depthAt(float u, bool inner) {
+float depthAt(float u) {
     float x = clamp((u - gInset) / span(), 0.0, 1.0) * float(N - 1);
     int k = int(floor(x + 0.5));
     float s = x - (float(k) - 0.5);
-    return 0.5 * (1.0 - s) * (1.0 - s) * tip(k - 1, inner)
-         + (-s * s + s + 0.5) * tip(k, inner)
-         + 0.5 * s * s * tip(k + 1, inner);
+    return 0.5 * (1.0 - s) * (1.0 - s) * tip(k - 1)
+         + (-s * s + s + 0.5) * tip(k)
+         + 0.5 * s * s * tip(k + 1);
 }
 
 // Loudness around u, smoothed over a few bands, calm at the ends
-float loudness(float u, bool inner) {
+float loudness(float u) {
     float t = clamp((u - gInset) / span(), 0.0, 1.0);
     float x = t * float(N - 1);
     int k = int(floor(x));
     float sum = 0.0;
-    for (int j = -3; j <= 3; j++) sum += level(k + j, inner);
+    for (int j = -3; j <= 3; j++) sum += level(k + j);
     return sum / 7.0 * (circle() ? 1.0 : sqrt(max(sin(PI * t), 0.0)));
 }
 
 void main() {
     vec2 p = qt_TexCoord0 * itemSize;
     float u, v;
-    bool inner = true;
     if (circle()) {
         // Both halves of the circle carry the same half profile, mirrored
         // left to right: bass at the top, treble at the bottom. u maps the
@@ -145,15 +139,18 @@ void main() {
         float halfT = (vertical() ? itemSize.x : itemSize.y) * 0.5 - room;
         // v: distance out from the pill's long side
         v = abs(a) - halfT;
-        // The side facing the screen (away from the bar's screen edge)
-        inner = (edgeId == 0.0 || edgeId == 2.0) ? a > 0.0 : a < 0.0;
+        // Nothing on the side that touches the screen edge
+        if ((edgeId == 0.0 || edgeId == 2.0) ? a <= 0.0 : a >= 0.0) {
+            fragColor = vec4(0.0);
+            return;
+        }
     }
 
     vec4 col = vec4(0.0);
     if (u >= gInset && u <= gInset + span()) {
-        float d = depthAt(u, inner);
+        float d = depthAt(u);
         // Slope, to measure across the curve rather than straight out
-        float slope = (depthAt(u + 1.0, inner) - depthAt(u - 1.0, inner)) * 0.5;
+        float slope = (depthAt(u + 1.0) - depthAt(u - 1.0)) * 0.5;
         float k = inversesqrt(1.0 + slope * slope);
         // Signed distance to the wave's outline, positive inside
         float dist = (d - v) * k;
@@ -162,7 +159,7 @@ void main() {
             // Body, outside the pill only (the pill is drawn over it)
             col = fill * clamp(dist + 0.5, 0.0, 1.0) * clamp(v + 0.5, 0.0, 1.0);
         } else {
-            float l = loudness(u, inner);
+            float l = loudness(u);
             vec3 tint = mix(rim.rgb, vec3(1.0), 0.3 * l);
             // Rim: rimWidth px inward from the outline; where the wave is
             // flat that is the bar's own border row, cut away in Bar.qml
@@ -172,7 +169,7 @@ void main() {
             float halo = exp(-out_ / (2.5 + 3.0 * l)) * (0.30 + 0.45 * l) * step(0.0, v);
             float aRim = edge * (0.75 + 0.25 * l);
             float aGlow = halo * (1.0 - edge);
-            float clear = (inner && !circle()) ? clearOfDrawers(u) : 1.0;
+            float clear = !circle() ? clearOfDrawers(u) : 1.0;
             col = vec4(tint, 1.0) * (aRim + aGlow) * clear;
         }
     }

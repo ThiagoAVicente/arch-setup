@@ -1,5 +1,4 @@
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Services.Notifications
 import QtQuick
@@ -83,14 +82,20 @@ Scope {
             // Only show on the monitor with the focused workspace
             visible: {
                 if (server.trackedNotifications.values.length === 0) return false
-                let fw = Hyprland.focusedWorkspace
-                if (!fw) return modelData === Quickshell.screens.values[0]
-                for (let m of Hyprland.monitors.values) {
-                    if (m.activeWorkspace && m.activeWorkspace.id === fw.id) {
-                        return m.name === modelData.name
+                const focused = Root.Niri.focusedOutput
+                return focused ? modelData.name === focused : modelData === Quickshell.screens[0]
+            }
+
+            // One blurred card per popup, following it as it slides in
+            BackgroundEffect.blurRegion: Region {
+                regions: {
+                    const cards = []
+                    for (let i = 0; i < popups.count; i++) {
+                        const p = popups.itemAt(i)
+                        if (p) cards.push(p.blurRegion)
                     }
+                    return cards
                 }
-                return false
             }
 
             Column {
@@ -99,11 +104,17 @@ Scope {
                 width: parent.width
 
                 Repeater {
+                    id: popups
                     model: server.trackedNotifications
 
                     NotificationPopup {
                         required property var modelData
+                        id: card
                         notification: modelData
+                        readonly property Region blurRegion: Region {
+                            x: card.x; y: card.y; width: card.width; height: card.height
+                            radius: 14
+                        }
                         width: popupCol.width
                     }
                 }
