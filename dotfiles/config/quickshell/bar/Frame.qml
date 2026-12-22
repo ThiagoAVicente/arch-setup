@@ -18,6 +18,8 @@ Scope {
     required property bool barOn
     // Room to keep free on the bar's edge
     required property int barZone
+    // A fullscreen window is on top
+    required property bool covered
     // The bar still holds its edge, even while it is being dragged
     required property bool barReserved
 
@@ -25,6 +27,7 @@ Scope {
         id: win
         screen: root.screen
         visible: !Root.State.barHidden
+        contentItem.opacity: root.covered ? 0 : 1
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
@@ -173,7 +176,9 @@ Scope {
             }
             implicitWidth: 1
             implicitHeight: 1
-            exclusiveZone: Root.State.barHidden ? 0 : root.barReserved && modelData === root.edge ? root.barZone : Root.Theme.frameWidth
+            // 5px past the frame, as on the bar's side: a maximized window is
+            // square and would lose its corners under the frame's curves
+            exclusiveZone: Root.State.barHidden ? 0 : root.barReserved && modelData === root.edge ? root.barZone : Root.Theme.frameWidth + 5
             color: "transparent"
             mask: Region {}
             WlrLayershell.layer: WlrLayer.Bottom

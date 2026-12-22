@@ -53,6 +53,9 @@ Scope {
             // desktop, under the windows of every workspace
             readonly property bool centered: edge === "center"
             readonly property int circleSize: 240
+            // niri puts a fullscreen window over the bar only once its animation
+            // ends, so the bar and frame go by themselves right away
+            readonly property bool covered: Root.Niri.fullscreenOn(modelData)
 
             // Drag state; the ghost overlay exists only while this is set
             property bool dragging: false
@@ -191,12 +194,14 @@ Scope {
                 barOn: hBar.visible && !perScreen.carried
                 // Windows start just past the wave's reach (plus niri's gap)
                 barZone: hBar.depth - 10
+                covered: perScreen.covered
             }
 
             PanelWindow {
                 id: hBar
                 screen: perScreen.modelData
                 visible: !barScope.barHidden && !perScreen.centered
+                contentItem.opacity: perScreen.covered ? 0 : 1
 
                 anchors {
                     top: perScreen.edge !== "bottom"
