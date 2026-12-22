@@ -150,6 +150,17 @@ if [ -d "dotfiles" ]; then
     ln -s "$SCRIPT_DIR/dotfiles/zshrc" "$HOME/.zshrc"
     echo "Linked: .zshrc"
   fi
+
+  # Link zprofile (puts this repo on the session's branch at login)
+  if [ -f "dotfiles/zprofile" ]; then
+    if [ -e "$HOME/.zprofile" ] && [ ! -L "$HOME/.zprofile" ]; then
+      echo "Backing up existing .zprofile to .zprofile.backup"
+      mv "$HOME/.zprofile" "$HOME/.zprofile.backup"
+    fi
+    [ -L "$HOME/.zprofile" ] && rm "$HOME/.zprofile"
+    ln -s "$SCRIPT_DIR/dotfiles/zprofile" "$HOME/.zprofile"
+    echo "Linked: .zprofile"
+  fi
 fi
 
 # link bin

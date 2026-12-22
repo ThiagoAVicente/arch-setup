@@ -1,0 +1,4 @@
+# Login from ly, before any compositor runs ($* is the session's command)
+if [[ -z "$WAYLAND_DISPLAY$DISPLAY" ]]; then
+  ~/scripts/session-branch.sh "$XDG_CURRENT_DESKTOP $*"
+fi
