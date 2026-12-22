@@ -3,6 +3,7 @@
 acpi
 alsa-utils
 avahi
+awww
 baobab
 base
 base-devel
@@ -51,8 +52,10 @@ inotify-tools
 intel-media-driver
 intel-ucode
 jq
+kitty
 less
 lib32-vulkan-intel
+libnotify
 libreoffice-fresh
 libva-utils
 libvirt
@@ -67,11 +70,13 @@ neovim
 networkmanager
 network-manager-applet
 networkmanager-openvpn
+niri
 npm
 numlockx
 nwg-displays
 obsidian
 obs-studio
+openbsd-netcat
 openssh
 papirus-icon-theme
 passt
@@ -106,7 +111,6 @@ starship
 steam
 sudo
 swtpm
-swww
 tar
 tlp
 tree
@@ -124,12 +128,15 @@ wf-recorder
 wget
 wl-clipboard
 wl-clip-persist
+wl-mirror
 woff2-font-awesome
 xdg-desktop-portal
+xdg-desktop-portal-gnome
 xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland
 xorg-xrandr 
 xorg-xwayland
+xwayland-satellite
 zathura
 zathura-pdf-mupdf
 zed

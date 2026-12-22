@@ -26,7 +26,8 @@ if [ -n "$WALLPAPER" ] && [ -f "$WALLPAPER" ]; then
       awww img "$WALLPAPER" --transition-type grow --transition-duration 0.5
       # Lock screen background (hyprlock.conf)
       ln -sfn "$WALLPAPER" "$HOME/.cache/lock-wallpaper"
-      wal -i "$WALLPAPER"
+      # -s: terminals keep their own colours
+      wal -s -i "$WALLPAPER"
       ;;
   esac
 
