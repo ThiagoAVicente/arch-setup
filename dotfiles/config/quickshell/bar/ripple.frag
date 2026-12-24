@@ -5,8 +5,8 @@
 // line in the accent colour that glows brighter over loud bands. The
 // side on the screen edge has no wave, and the ends stay calm.
 // Rebuild after editing:
-//   /usr/lib/qt6/bin/qsb --glsl "300 es,330" -o wave.frag.qsb wave.frag
-//   /usr/lib/qt6/bin/qsb --glsl "300 es,330" -o wave.vert.qsb wave.vert
+//   /usr/lib/qt6/bin/qsb --glsl "300 es,330" -o ripple.frag.qsb ripple.frag
+//   /usr/lib/qt6/bin/qsb --glsl "300 es,330" -o ripple.vert.qsb ripple.vert
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -147,7 +147,11 @@ void main() {
     }
 
     vec4 col = vec4(0.0);
-    if (u >= gInset && u <= gInset + span()) {
+    // How far in from the nearer end; the end pixels are shared with the corner
+    // curves, which are drawn elsewhere
+    float fromEnd = circle() ? 1e5 : min(u - gInset, gInset + span() - u);
+    float ends = clamp(fromEnd + 0.5, 0.0, 1.0);
+    if (ends > 0.0) {
         float d = depthAt(u);
         // Slope, to measure across the curve rather than straight out
         float slope = (depthAt(u + 1.0) - depthAt(u - 1.0)) * 0.5;
@@ -167,10 +171,12 @@ void main() {
             // Glow: soft falloff outward from the outline, stronger when loud
             float out_ = max(-dist, 0.0);
             float halo = exp(-out_ / (2.5 + 3.0 * l)) * (0.30 + 0.45 * l) * step(0.0, v);
+            // The corners have no glow: fade it out ahead of them
+            halo *= smoothstep(0.0, 90.0, fromEnd);
             float aRim = edge * (0.75 + 0.25 * l);
             float aGlow = halo * (1.0 - edge);
             float clear = !circle() ? clearOfDrawers(u) : 1.0;
-            col = vec4(tint, 1.0) * (aRim + aGlow) * clear;
+            col = vec4(tint, 1.0) * (aRim + aGlow) * clear * ends;
         }
     }
     fragColor = col * qt_Opacity;

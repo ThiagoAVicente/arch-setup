@@ -25,6 +25,14 @@ output "eDP-1" {
     position x=0 y=0
 }
 
+gestures {
+    // No overview from the mouse in the corner: Alt+Tab, Mod+W or a
+    // four-finger swipe up open it
+    hot-corners {
+        off
+    }
+}
+
 layout {
     gaps 10
     center-focused-column "never"
@@ -183,7 +191,7 @@ binds {
     // Windows
     Mod+Q repeat=false { close-window; }
     Mod+F { fullscreen-window; }
-    Mod+M { maximize-window-to-edges; }
+    Mod+M { maximize-column; }
     Mod+T { toggle-window-floating; }
 
     // Focus and move; left/right continue onto the next monitor
@@ -227,7 +235,7 @@ binds {
     Alt+Tab repeat=false { toggle-overview; }
     Mod+R { switch-preset-column-width; }
     Mod+C { center-column; }
-    Mod+Shift+F { maximize-column; }
+    Mod+Shift+F { maximize-window-to-edges; }
     Mod+Minus { set-column-width "-10%"; }
     Mod+Plus  { set-column-width "+10%"; }
     Mod+Shift+Minus { set-window-height "-10%"; }

@@ -7,7 +7,7 @@ import "../" as Root
 // bands. It sinks back into the bar when nothing plays.
 // Sits under the pill, `room` px bigger on every side; the bar window keeps
 // that room reserved so the wave never slips under windows.
-// Drawn on the GPU (wave.frag): the bands are smoothed once in Visualizer and
+// Drawn on the GPU (ripple.frag): the bands are smoothed once in Visualizer and
 // each screen only hands them to its shader.
 ShaderEffect {
     id: ripple
@@ -28,7 +28,7 @@ ShaderEffect {
     readonly property real maxDepth: room - 1
     readonly property real edgeId: ({ top: 0, bottom: 1, left: 2, right: 3, center: 4 })[edge] ?? 0
     // Keep clear of the curves at the bar's ends (Frame.qml draws those)
-    property real inset: Root.Theme.frameWidth - rimWidth + Root.Theme.barCorner
+    property real inset: Root.Theme.frameWidth - rimWidth / 2 + Root.Theme.barCorner
     readonly property real feather: 28
     // Up to two drawers/popouts hanging off this screen's bar: (centre,
     // half width) along the pill; unused slots sit far off
@@ -60,6 +60,6 @@ ShaderEffect {
     // 0: body under the pill, 1: rim and glow over it (Bar.qml has one each)
     property real layerMode: 0
 
-    vertexShader: Qt.resolvedUrl("wave.vert.qsb")
-    fragmentShader: Qt.resolvedUrl("wave.frag.qsb")
+    vertexShader: Qt.resolvedUrl("ripple.vert.qsb")
+    fragmentShader: Qt.resolvedUrl("ripple.frag.qsb")
 }
