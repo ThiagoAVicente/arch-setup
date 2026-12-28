@@ -34,6 +34,14 @@ See [GPU Drivers](gpu.md)
 
 See [Steam Launch Options](steam.md)
 
-### Customize Hyprland
+### Customize niri
 
-See [Hyprland Configuration](hyprland.md)
+See [niri Configuration](niri.md)
+
+### Follow the time zone
+
+```bash
+~/scripts/setup-auto-timezone.sh
+```
+
+Sets the time zone from your IP address (ipinfo.io) when the network connects.

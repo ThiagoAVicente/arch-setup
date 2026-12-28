@@ -2,9 +2,7 @@
 
 ## Intel GPU
 
-```bash
-yay -S --needed $(cat packages/intel.txt)
-```
+Installed by `setup.sh`, nothing to do.
 
 ## NVIDIA GPU
 
@@ -14,4 +12,4 @@ yay -S --needed $(cat packages/nvidia.txt)
 
 ## Hybrid Laptops
 
-Install both.
+Install the NVIDIA ones.

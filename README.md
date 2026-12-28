@@ -1,12 +1,14 @@
 # Arch Linux Installation & Dotfiles
 
-Personal Arch Linux setup with automated installation scripts and dotfiles configuration. Designed for easy deployment on new machines with a focus on Wayland/Hyprland environment.
+Personal Arch Linux setup with automated installation scripts and dotfiles configuration. Designed for easy deployment on new machines with a focus on Wayland.
+
+> This is the **niri** version, on the `niri` branch. The Hyprland version is on [`master`](https://github.com/ThiagoAVicente/arch-setup/tree/master).
 
 ## Features
 
 - **Automated Base Installation**: Complete Arch Linux installer with LUKS encryption and swap support
 - **Post-Installation Automation**: One-command package installation and configuration
-- **Wayland Environment**: Hyprland compositor with custom theming via pywal
+- **Wayland Environment**: niri scrolling compositor, with a bar and panels made in Quickshell
 - **Development Ready**: Pre-configured development tools and environments
 - **Location Services**: Configured geoclue with BeaconDB (no rate limits)
 - **Custom Utilities**: Sandboxed application launchers and helper scripts
@@ -43,9 +45,10 @@ Personal Arch Linux setup with automated installation scripts and dotfiles confi
 │
 ├── scripts/                # Helper scripts
 │
-├── bin/                    # Custom executables
-│
 ├── apps/                   # Desktop application entries
+│
+├── docs/                   # Documentation
+├── iso/                    # Builds the arch-setup ISO
 │
 ├── services.txt            # System services to enable
 └── groups.txt              # User groups to add
@@ -62,7 +65,8 @@ ships an `arch-setup-<version>-x86_64.iso`: the official Arch live ISO with this
 repo preloaded at `/root/arch-setup` and an `arch-setup` command that runs the
 installer.
 
-1. **Download** the `.iso` and its `.sha256` from the latest release, then check it:
+1. **Download** the `.iso` and its `.sha256` from a release made from the `niri` branch
+   (the one marked Latest may be the Hyprland version), then check it:
 
    ```bash
    sha256sum -c arch-setup-<version>-x86_64.iso.sha256
@@ -125,7 +129,7 @@ iwctl station wlan0 connect "SSID"
 sudo pacman -S git
 
 # Download this repository
-git clone https://github.com/ThiagoAVicente/arch-setup.git
+git clone -b niri https://github.com/ThiagoAVicente/arch-setup.git
 cd arch-setup
 
 # Run the installer
@@ -153,10 +157,14 @@ chmod +x setup.sh
 ./setup.sh
 ```
 
+Reboot and pick **niri** on the login screen.
+
 ### Step 3: Update configs
 
 ```bash
 cd ~/installation
+git fetch
+git switch niri   # the ISO leaves it on the release's tag
 git pull
 ```
 
@@ -177,41 +185,40 @@ The setup script automatically handles:
 
 ### Core System
 - **Display Protocol**: Wayland
-- **Compositor**: Hyprland
+- **Compositor**: niri (Hyprland is installed too)
 - **Display Manager**: ly (TTY-based)
 - **Shell**: Zsh with Starship prompt
-- **Terminal**: foot
+- **Terminal**: kitty
 - **Editor**: Zed, Neovim ([Lazyvim config](https://www.lazyvim.org/))
 
 ### Desktop Environment
-- **Launcher**: Quickshell
-- **Status Bar**: Quickshell
-- **Notifications**: Quickshell
-- **File Manager**: PCMan
+- **Bar, launcher, notifications, clipboard history**: Quickshell
+- **Lock Screen**: hyprlock
+- **File Manager**: Nautilus
 - **Audio Visualizer**: CAVA
-- **Color Scheme**: Pywal 
-- **Screenshot**: Grimblast
+- **Color Scheme**: Pywal
+- **Screenshot**: built into niri
 
 ### Applications
 - **Browser**: Firefox 
-- **Media Player**: MPV
+- **Media Player**: VLC
 - **Image Viewer**: imv and chafa(terminal based)
 - **PDF Viewer**: Zathura
 - **Office**: LibreOffice
 - **Music**: Spotify 
 
 ### Development Tools
-- **Containers**: Docker(-compose)
+- **Containers**: Podman, with the docker command
 - **Virtualization**: libvirt/QEMU
 - **Version Control**: Git
-- **Code Editors**: Neovim, helix, zed
+- **Code Editors**: Neovim, Zed
 - **Languages**: Python, Node.js, Go, Rust toolchains
 
 ### System Services
 
 Automatically enabled services:
 - `NetworkManager` - Network management
-- `docker` - Container runtime
+- `podman` - Container runtime
 - `tlp` - Power management
 - `ufw` - Firewall
 - `bluetooth` - Bluetooth support
@@ -230,9 +237,20 @@ All dotfiles are symlinked from `~/installation/dotfiles/`, so you can:
 2. Changes take effect immediately (no re-linking needed)
 3. Commit and push changes to keep them synced
 
-### Keybindings (Hyprland)
+### Keybindings
 
-See [KEYBINDINGS](docs/keybindings.md) for full list. Key bindings:
+`SUPER + F1` shows them all on screen, with search. The main ones:
+
+| Keybind | Action |
+|---------|--------|
+| `SUPER + Return` | Terminal |
+| `SUPER + D` | App launcher |
+| `SUPER + Q` | Close window |
+| `SUPER + Arrows` | Move focus |
+| `SUPER + W` | Overview |
+| `SUPER + Escape` | Power menu |
+
+See [Keybindings](docs/keybindings.md) for the full list.
 
 ## Requirements
 
@@ -244,7 +262,7 @@ See [KEYBINDINGS](docs/keybindings.md) for full list. Key bindings:
 ## Additional Resources
 
 - [Envycontrol](https://github.com/bayasdev/envycontrol) - GPU mode switcher for NVIDIA Optimus laptops
-- [NVIDIA on Hyprland](https://wiki.hypr.land/Nvidia/) - Configuration guide for NVIDIA GPUs
+- [niri documentation](https://niri-wm.github.io/niri/) - Configuration reference
 - [Looking Glass](https://looking-glass.io/) - Low-latency KVM framebuffer sharing for GPU passthrough
 - [Windows 11 Download](https://www.microsoft.com/en-us/software-download/windows11) - For VM setup
 
@@ -254,7 +272,7 @@ See [KEYBINDINGS](docs/keybindings.md) for full list. Key bindings:
 |-------|-------------|
 | [Post-Installation](docs/post-install.md) | Final steps after setup |
 | [GPU Drivers](docs/gpu.md) | Install Intel/NVIDIA GPU drivers |
-| [Hyprland Configuration](docs/hyprland.md) | Machine-specific config with `extra.conf` |
+| [niri Configuration](docs/niri.md) | Layout, monitors, animations and the two branches |
 | [Keybindings](docs/keybindings.md) | Full keyboard shortcuts reference |
 | [Steam Launch Options](docs/steam.md) | NVIDIA GPU launch options for Steam games |
 | [LSPs (**needed for helix**) ](docs/lsp-helix.md) | NVIDIA GPU launch options for Steam games |
@@ -264,7 +282,6 @@ MIT License - See [LICENSE](LICENSE) file for details.
 
 ## Credits
 
-- Hyprland configuration inspired by the Hyprland community
 - Dotfiles structure influenced by various Arch Linux ricing communities
 
 ---
