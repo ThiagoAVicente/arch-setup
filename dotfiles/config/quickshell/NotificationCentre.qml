@@ -12,13 +12,17 @@ Root.Drawer {
     onVisibleChanged: if (!visible) Root.NotifLog.markSeen()
 
     body: Item {
+        // As tall as what is in it, up to the cap
+        readonly property int wanted: Math.min(560, header.height + 16 + Math.max(48, list.contentHeight))
+        onWantedChanged: centre.cardH = wanted
+        Component.onCompleted: centre.cardH = wanted
+
         Root.DrawerHeader {
             id: header
             anchors { top: parent.top; left: parent.left; right: parent.right }
-            icon: "󰂚"
-            title: "NOTIFICATIONS" + (Root.NotifLog.missed > 0 ? "  ·  " + Root.NotifLog.missed + " MISSED" : "")
+            title: "Notifications"
             Root.TextButton {
-                text: "󰂛  Do not disturb"
+                text: "Do not disturb"
                 on: Root.State.notificationsMuted
                 onClicked: Root.State.notificationsMuted = !Root.State.notificationsMuted
             }
@@ -31,7 +35,7 @@ Root.Drawer {
 
         ListView {
             id: list
-            anchors { top: header.bottom; left: parent.left; right: parent.right; bottom: parent.bottom; topMargin: 6; bottomMargin: 6 }
+            anchors { top: header.bottom; left: parent.left; right: parent.right; bottom: parent.bottom; topMargin: 8; bottomMargin: 8 }
             clip: true
             spacing: 2
             model: Root.NotifLog.entries
@@ -46,7 +50,7 @@ Root.Drawer {
                 HoverHandler { id: hover }
                 Rectangle {
                     anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-                    radius: 10
+                    radius: Root.Theme.radiusMd
                     color: Root.Theme.ink(hover.hovered ? 0.08 : row.modelData.missed ? 0.05 : 0)
                 }
                 Rectangle {
@@ -71,7 +75,7 @@ Root.Drawer {
                     anchors.centerIn: icon
                     text: "󰂚"
                     color: Root.Theme.muted
-                    font { pixelSize: 15; family: Root.Theme.fontFamily }
+                    font { pixelSize: Root.Theme.iconSize; family: Root.Theme.fontIcon }
                 }
                 Column {
                     id: texts
@@ -82,18 +86,18 @@ Root.Drawer {
                         height: 14
                         Text {
                             Layout.fillWidth: true
-                            text: row.modelData.app.toUpperCase()
+                            text: row.modelData.app
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             color: row.modelData.critical ? Root.Theme.critical : Root.Theme.muted
-                            font { pixelSize: 9; letterSpacing: 1.4; family: Root.Theme.fontFamily }
+                            font { pixelSize: Root.Theme.textSm; family: Root.Theme.fontUi }
                         }
                         Text {
                             visible: !hover.hovered
                             readonly property var when: new Date(row.modelData.time)
                             text: Qt.formatDateTime(when, when.toDateString() === new Date().toDateString() ? "HH:mm" : "dd/MM HH:mm")
                             color: Root.Theme.muted
-                            font { pixelSize: 10; family: Root.Theme.fontFamily }
+                            font { pixelSize: Root.Theme.textSm; family: Root.Theme.fontUi }
                         }
                         Root.TextButton {
                             visible: hover.hovered
@@ -109,7 +113,7 @@ Root.Drawer {
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: Root.Theme.text
-                        font { pixelSize: 12; weight: Font.DemiBold; family: Root.Theme.fontFamily }
+                        font { pixelSize: Root.Theme.textMd; weight: Font.DemiBold; family: Root.Theme.fontUi }
                     }
                     Text {
                         width: parent.width
@@ -120,7 +124,7 @@ Root.Drawer {
                         maximumLineCount: 4
                         elide: Text.ElideRight
                         color: Root.Theme.subtext
-                        font { pixelSize: 11; family: Root.Theme.fontFamily }
+                        font { pixelSize: Root.Theme.textSm; family: Root.Theme.fontUi }
                     }
                 }
             }
@@ -128,9 +132,9 @@ Root.Drawer {
         Text {
             anchors.centerIn: list
             visible: list.count === 0
-            text: "Nothing this session"
+            text: "No notifications"
             color: Root.Theme.muted
-            font { pixelSize: 12; family: Root.Theme.fontFamily }
+            font { pixelSize: Root.Theme.textMd; family: Root.Theme.fontUi }
         }
     }
 }

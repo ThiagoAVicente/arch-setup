@@ -10,10 +10,10 @@ Scope {
     property int selectedIndex: 0
 
     property var options: [
-        { icon: "⏻", name: "shutdown", cmd: ["systemctl", "poweroff"] },
-        { icon: "↺", name: "reboot",   cmd: ["systemctl", "reboot"] },
-        { icon: "⏾", name: "sleep",    cmd: ["systemctl", "suspend"] },
-        { icon: "→", name: "logout",   cmd: ["pkill", "-KILL", "-u", "vcnt"] }
+        { icon: "\u{f0425}", name: "shutdown", cmd: ["systemctl", "poweroff"] },
+        { icon: "\u{f0709}", name: "reboot",   cmd: ["systemctl", "reboot"] },
+        { icon: "\u{f04b2}", name: "sleep",    cmd: ["systemctl", "suspend"] },
+        { icon: "\u{f0343}", name: "logout",   cmd: ["pkill", "-KILL", "-u", "vcnt"] }
     ]
 
     function toggle() {
@@ -40,17 +40,6 @@ Scope {
         color: "transparent"
         focusable: true
         WlrLayershell.namespace: "qs-overlay"
-        BackgroundEffect.blurRegion: Region {
-            regions: {
-                const areas = []
-                for (let i = 0; i < tiles.count; i++) {
-                    const t = tiles.itemAt(i)
-                    if (t) areas.push(t.blurRegion)
-                }
-                return areas
-            }
-        }
-
         TextInput {
             id: focusInput
             visible: false; readOnly: true; text: ""; focus: false
@@ -107,7 +96,7 @@ Scope {
             onClicked: powermenu.visible = false
         }
 
-        // ── Glyph tiles — icons only, frosted, no card ─────────────────────
+        // ── Glyph tiles — icons only, no card ─────────────────────
         Row {
             id: tileRow
             property real yOffset: 0
@@ -126,16 +115,10 @@ Scope {
                     required property var modelData
 
                     readonly property bool isSel: index === powermenu.selectedIndex
-                    readonly property Region blurRegion: Region {
-                        x: tileRow.x + tile.x; y: tileRow.y + tile.y + (tile.isSel ? -3 : 0)
-                        width: tile.width; height: tile.height
-                        radius: 18
-                    }
-
                     width: 64
                     height: 64
-                    radius: 18
-                    color: isSel ? Root.Theme.text : Root.Theme.panelFrost
+                    radius: Root.Theme.radiusLg
+                    color: isSel ? Root.Theme.text : Root.Theme.barBg
                     border.color: isSel ? "transparent" : Root.Theme.hairline
                     border.width: 1
 
@@ -150,7 +133,7 @@ Scope {
                         text: tile.modelData.icon
                         color: tile.isSel ? Root.Theme.panelSolid : Root.Theme.barSubtext
                         font.pixelSize: 22
-                        font.family: Root.Theme.fontFamily
+                        font.family: Root.Theme.fontIcon
                         Behavior on color { ColorAnimation { duration: 150 } }
                     }
 

@@ -72,7 +72,7 @@ PanelWindow {
         opacity: goo.contentOpacity
         text: root.workspaceIdx > 0 ? root.workspaceIdx : ""
         color: Root.MonitorColors.of(root.monitorName)
-        font.family: Root.Theme.fontFamily
+        font.family: Root.Theme.fontUi
         font.pixelSize: 24
         font.weight: Font.Bold
     }

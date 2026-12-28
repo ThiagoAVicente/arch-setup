@@ -190,7 +190,7 @@ Scope {
             id: goo
             // Fixed size: the key list scrolls instead of growing the card
             fullW: 560
-            fullH: 206
+            fullH: 168
             onClosed: qa.visible = false
         }
 
@@ -221,33 +221,9 @@ Scope {
             ColumnLayout {
                 id: col
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
-                spacing: 14
-
-                // ── Header ─────────────────────────────────────────────────
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 10
-                    Text {
-                        text: "󱓞"
-                        font.family: Root.Theme.fontFamily; font.pixelSize: 13
-                        color: Root.Theme.subtext
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        text: "QUICK ACCESS"
-                        font.family: Root.Theme.fontFamily; font.pixelSize: 10; font.letterSpacing: 2
-                        color: Root.Theme.muted
-                    }
-                    Text {
-                        text: "↵ open  ⌫ remove  esc"
-                        font.family: Root.Theme.fontFamily; font.pixelSize: 10
-                        color: Root.Theme.muted
-                    }
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 124
+                    Layout.preferredHeight: 136
                     spacing: 14
 
                     // ── Slots + queued names ───────────────────────────────
@@ -300,7 +276,7 @@ Scope {
                                         anchors { right: parent.right; bottom: parent.bottom; rightMargin: 4; bottomMargin: 2 }
                                         visible: slot.app !== null
                                         text: slot.app?.key ?? ""
-                                        font.family: Root.Theme.fontFamily; font.pixelSize: 9
+                                        font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textSm
                                         color: Root.Theme.subtext
                                     }
 
@@ -321,8 +297,8 @@ Scope {
                             maximumLineCount: 3
                             elide: Text.ElideRight
                             text: qa.error !== "" ? qa.error
-                                : qa.queue.length ? qa.queue.map(a => a.name).join("  ·  ") : "type a key"
-                            font.family: Root.Theme.fontFamily; font.pixelSize: 11
+                                : qa.queue.length ? qa.queue.map(a => a.name).join("  ·  ") : "Type the keys, then Enter"
+                            font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textSm
                             color: qa.error !== "" ? Root.Theme.critical
                                 : qa.queue.length ? Root.Theme.text : Root.Theme.muted
                         }
@@ -373,7 +349,7 @@ Scope {
                                     Text {
                                         anchors.centerIn: parent
                                         text: row.modelData
-                                        font.family: Root.Theme.fontFamily; font.pixelSize: 11; font.weight: Font.Medium
+                                        font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textSm; font.weight: Font.Medium
                                         color: Root.Theme.text
                                     }
                                 }
@@ -385,7 +361,7 @@ Scope {
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                     text: row.app?.name ?? ""
-                                    font.family: Root.Theme.fontFamily; font.pixelSize: 11
+                                    font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textSm
                                     color: Root.Theme.subtext
                                 }
                             }

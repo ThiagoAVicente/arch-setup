@@ -87,18 +87,6 @@ Scope {
                 return focused ? modelData.name === focused : modelData === Quickshell.screens[0]
             }
 
-            // One blurred card per popup, following it as it slides in
-            BackgroundEffect.blurRegion: Region {
-                regions: {
-                    const cards = []
-                    for (let i = 0; i < popups.count; i++) {
-                        const p = popups.itemAt(i)
-                        if (p) cards.push(p.blurRegion)
-                    }
-                    return cards
-                }
-            }
-
             Column {
                 id: popupCol
                 spacing: 10
@@ -112,10 +100,6 @@ Scope {
                         required property var modelData
                         id: card
                         notification: modelData
-                        readonly property Region blurRegion: Region {
-                            x: card.x; y: card.y; width: card.width; height: card.height
-                            radius: 14
-                        }
                         width: popupCol.width
                     }
                 }

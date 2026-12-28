@@ -112,10 +112,6 @@ Scope {
     PanelWindow {
         id: osdWindow
         visible: false
-        BackgroundEffect.blurRegion: Region {
-            x: capsule.x; y: capsule.y; width: capsule.width; height: capsule.height
-            radius: 21
-        }
         exclusiveZone: 0
         WlrLayershell.namespace: "qs-overlay"
 
@@ -151,7 +147,7 @@ Scope {
             anchors.verticalCenterOffset: yOffset
             width: 250
             height: 42
-            color: Root.Theme.panelFrost
+            color: Root.Theme.barBg
             radius: height / 2
             border.color: Root.Theme.ink(0.09)
             border.width: 1
@@ -185,8 +181,8 @@ Scope {
                     }
                     color: osdScope.muted && osdScope.osdType === "volume"
                         ? Root.Theme.critical : Root.Theme.text
-                    font.pixelSize: 16
-                    font.family: "FiraCode Nerd Font"
+                    font.pixelSize: Root.Theme.iconSize
+                    font.family: Root.Theme.fontIcon
                     Behavior on color { ColorAnimation { duration: 150 } }
                 }
 
@@ -212,11 +208,10 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 24
                     horizontalAlignment: Text.AlignRight
-                    text: osdScope.muted && osdScope.osdType === "volume"
-                        ? "m" : (osdScope.osdType === "volume" ? osdScope.volume : osdScope.brightness)
+                    text: osdScope.osdType === "volume" ? osdScope.volume : osdScope.brightness
                     color: osdScope.muted && osdScope.osdType === "volume" ? Root.Theme.critical : Root.Theme.barMuted
-                    font.pixelSize: 12
-                    font.family: "FiraCode Nerd Font Mono"
+                    font.pixelSize: Root.Theme.textMd
+                    font.family: Root.Theme.fontUi
                 }
             }
         }

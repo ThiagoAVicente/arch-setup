@@ -6,10 +6,12 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import "." as Root
+import "duedate.js" as DueDate
 
 Scope {
     id: todo
     property bool visible: false
+    readonly property int rowH: 44
     property var items: []
     property var displayItems: []
 
@@ -20,15 +22,10 @@ Scope {
         (Quickshell.env("XDG_DATA_HOME") || _home + "/.local/share") + "/quickshell/todo.json"
     readonly property string legacyPath: _home + "/.cache/quickshell-todo.json"
 
-    readonly property color cBg:      Root.Theme.bg
-    readonly property color cMantle:  Root.Theme.mantle
-    readonly property color cAccent:  Root.Theme.accent
-    readonly property color cGreen:   Root.Theme.ok
     readonly property color cRed:     Root.Theme.critical
     readonly property color cText:    Root.Theme.text
     readonly property color cSubtext: Root.Theme.subtext
     readonly property color cMuted:   Root.Theme.muted
-    readonly property color cBorder:  Root.Theme.border
 
     function toggle() {
         visible = !visible
@@ -96,37 +93,6 @@ Scope {
         printErrors: false
     }
 
-    function parseInput(s) {
-        const m = s.match(/^(.*?)\s*@(\S+)\s*$/)
-        if (!m) return { text: s.trim(), due: null }
-        const body = m[1].trim()
-        const tok = m[2].toLowerCase()
-        const today = new Date(); today.setHours(0, 0, 0, 0)
-        let d = null
-        if (tok === "today") d = today
-        else if (tok === "tomorrow" || tok === "tmr") {
-            d = new Date(today); d.setDate(d.getDate() + 1)
-        } else if (/^\+\d+d?$/.test(tok)) {
-            const days = parseInt(tok.replace(/[^\d]/g, ""))
-            d = new Date(today); d.setDate(d.getDate() + days)
-        } else if (/^\d{4}-\d{2}-\d{2}$/.test(tok)) {
-            d = new Date(tok + "T00:00:00")
-        } else if (/^\d{1,2}\/\d{1,2}(\/\d{2,4})?$/.test(tok)) {
-            // Portuguese day-first: 25/12, 25/12/26, 25/12/2026. Without a
-            // year it's the next 25/12 to come
-            const [dd, mm, yy] = tok.split("/").map(n => parseInt(n))
-            const year = yy === undefined ? today.getFullYear() : yy < 100 ? 2000 + yy : yy
-            d = new Date(year, mm - 1, dd)
-            if (d.getMonth() !== mm - 1 || d.getDate() !== dd) return { text: s.trim(), due: null }
-            if (yy === undefined && d < today) d.setFullYear(year + 1)
-        } else {
-            return { text: s.trim(), due: null }
-        }
-        const pad = n => (n < 10 ? "0" + n : "" + n)
-        const iso = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate())
-        return { text: body || s.trim(), due: iso }
-    }
-
     function dueInfo(iso) {
         if (!iso) return { label: "", color: cMuted, days: Infinity }
         const today = new Date(); today.setHours(0, 0, 0, 0)
@@ -164,7 +130,7 @@ Scope {
     }
 
     function addItem(raw) {
-        const parsed = parseInput(raw)
+        const parsed = DueDate.parse(raw)
         if (!parsed.text) return
         const next = items.slice()
         next.push({ text: parsed.text, done: false, due: parsed.due })
@@ -223,7 +189,7 @@ Scope {
         Root.LiquidSurface {
             id: goo
             fullW: 520
-            fullH: 560
+            fullH: Math.min(560, inputField.height + 16 + todo.rowH * Math.max(1, card.suggestions.length || todo.items.length))
             onClosed: todo.visible = false
         }
 
@@ -237,161 +203,42 @@ Scope {
             opacity: goo.contentOpacity
             clip: true
 
+            // Dates for the @ being typed, in place of the tasks meanwhile
+            readonly property var suggestions: DueDate.suggest(inputField.text)
+            property int suggested: 0
+            function complete(index) { inputField.text = DueDate.complete(inputField.text, suggestions[index].token) }
+
             MouseArea { anchors.fill: parent; onClicked: {} }
 
-            // ── Header ─────────────────────────────────────────────────────
-            Item {
-                id: header
+            Root.PanelField {
+                id: inputField
                 anchors { top: parent.top; left: parent.left; right: parent.right }
-                height: 44
-
-                RowLayout {
-                    anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
-                    spacing: 10
-
-                    Text {
-                        text: "\u{f00c}"
-                        font.pixelSize: 13
-                        font.family: "FiraCode Nerd Font"
-                        color: todo.cSubtext
-                    }
-                    Text {
-                        text: "TODO"
-                        font.pixelSize: 10
-                        font.family: "FiraCode Nerd Font"
-                        font.letterSpacing: 2
-                        color: todo.cMuted
-                        Layout.fillWidth: true
-                    }
-
-                    // Progress ring — fills as tasks complete
-                    Canvas {
-                        id: progressRing
-                        visible: todo.items.length > 0
-                        width: 16; height: 16
-                        property real fraction: todo.items.length > 0
-                            ? todo.items.filter(it => it.done).length / todo.items.length
-                            : 0
-                        onFractionChanged: requestPaint()
-                        onPaint: {
-                            const ctx = getContext("2d")
-                            ctx.reset()
-                            ctx.lineWidth = 2
-                            ctx.lineCap = "round"
-                            ctx.strokeStyle = Root.Theme.ink(0.12)
-                            ctx.beginPath()
-                            ctx.arc(8, 8, 6.5, 0, Math.PI * 2)
-                            ctx.stroke()
-                            if (fraction > 0) {
-                                ctx.strokeStyle = Root.Theme.text
-                                ctx.beginPath()
-                                ctx.arc(8, 8, 6.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * fraction)
-                                ctx.stroke()
-                            }
-                        }
-                    }
-
-                    Text {
-                        visible: todo.items.length > 0
-                        text: {
-                            const done = todo.items.filter(it => it.done).length
-                            return done + "/" + todo.items.length
-                        }
-                        font.pixelSize: 11
-                        font.family: "FiraCode Nerd Font"
-                        color: todo.cMuted
-                    }
-
-                    Text {
-                        visible: todo.items.some(it => it.done)
-                        text: "clear done"
-                        font.pixelSize: 11
-                        font.family: "FiraCode Nerd Font"
-                        color: todo.cRed
-                        opacity: clearMa.containsMouse ? 1 : 0.75
-                        Behavior on opacity { NumberAnimation { duration: 120 } }
-                        MouseArea {
-                            id: clearMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: todo.clearDone()
-                        }
-                    }
+                focus: true
+                icon: "\u{f0415}" // md-plus
+                placeholder: "Add a task"
+                onEscaped: todo.close()
+                tabCompletes: true
+                onTextChanged: card.suggested = 0
+                onMoved: by => card.suggested = Math.max(0, Math.min(card.suggestions.length - 1, card.suggested + by))
+                onCompleted: if (card.suggestions.length) card.complete(card.suggested)
+                // Takes the suggestion too, once there is a task to go with it
+                onAccepted: {
+                    if (card.suggestions.length) card.complete(card.suggested)
+                    if (/^\s*@\S*$/.test(text)) return
+                    todo.addItem(text)
+                    text = ""
                 }
 
-                Rectangle {
-                    anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
-                    height: 1
-                    color: Root.Theme.ink(0.06)
+                Text {
+                    visible: !inputField.text && !todo.items.some(it => it.done)
+                    text: "@ sets a date"
+                    color: Root.Theme.muted
+                    font { pixelSize: Root.Theme.textSm; family: Root.Theme.fontUi }
                 }
-            }
-
-            // ── Input area ─────────────────────────────────────────────────
-            Item {
-                id: inputArea
-                anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
-                height: 60
-
-                Rectangle {
-                    anchors { top: parent.top; left: parent.left; right: parent.right }
-                    height: 1
-                    color: inputField.activeFocus ? Root.Theme.focusRing : Root.Theme.ink(0.06)
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                }
-
-                Item {
-                    anchors.fill: parent
-
-                    RowLayout {
-                        anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
-                        spacing: 12
-
-                        Text {
-                            text: "\u{f067}"
-                            color: inputField.text ? todo.cAccent : todo.cMuted
-                            font.pixelSize: 14
-                            font.family: "FiraCode Nerd Font"
-                            Behavior on color { ColorAnimation { duration: 150 } }
-                        }
-
-                        TextInput {
-                            id: inputField
-                            Layout.fillWidth: true
-                            color: todo.cText
-                            font.pixelSize: 15
-                            font.family: "FiraCode Nerd Font"
-                            font.weight: Font.Light
-                            clip: true
-                            focus: true
-                            selectionColor: Root.Theme.ink(0.25)
-
-                            Keys.onEscapePressed: todo.close()
-                            Keys.onReturnPressed: {
-                                todo.addItem(text)
-                                text = ""
-                            }
-
-                            Text {
-                                anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                text: "Add a task... (@today, @tomorrow, @+3, @25/12)"
-                                color: todo.cMuted
-                                font.pixelSize: 15
-                                font.family: "FiraCode Nerd Font"
-                                font.weight: Font.Light
-                                visible: !inputField.text
-                            }
-                        }
-
-                        Text {
-                            visible: inputField.text.length > 0
-                            text: "↵"
-                            font.pixelSize: 12
-                            font.family: "FiraCode Nerd Font"
-                            color: todo.cMuted
-                        }
-                    }
+                Root.TextButton {
+                    visible: todo.items.some(it => it.done)
+                    text: "Clear done"
+                    onClicked: todo.clearDone()
                 }
             }
 
@@ -399,42 +246,66 @@ Scope {
             Item {
                 id: listArea
                 anchors {
-                    top: header.bottom
+                    top: inputField.bottom
                     left: parent.left
                     right: parent.right
-                    bottom: inputArea.top
+                    bottom: parent.bottom
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    visible: todo.items.length === 0 && !card.suggestions.length
+                    text: "Nothing to do"
+                    font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
+                    color: todo.cMuted
                 }
 
                 Column {
-                    anchors.centerIn: parent
-                    spacing: 12
-                    visible: todo.items.length === 0
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
+                    Repeater {
+                        model: card.suggestions
+                        Rectangle {
+                            id: option
+                            required property var modelData
+                            required property int index
+                            width: parent.width
+                            height: todo.rowH
+                            radius: Root.Theme.radiusMd
+                            color: index === card.suggested ? Root.Theme.ink(0.08) : "transparent"
 
-                    Text {
-                        text: "\u{f0c8}"
-                        font.pixelSize: 36
-                        font.family: "FiraCode Nerd Font"
-                        color: todo.cMuted
-                        anchors.horizontalCenter: parent.horizontalCenter
-                    }
-                    Text {
-                        text: "Nothing to do"
-                        font.pixelSize: 12
-                        font.family: "FiraCode Nerd Font"
-                        color: todo.cMuted
-                        anchors.horizontalCenter: parent.horizontalCenter
+                            Text {
+                                anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                                text: "@" + option.modelData.token
+                                color: todo.cText
+                                font { pixelSize: Root.Theme.textMd; family: Root.Theme.fontUi }
+                            }
+                            Text {
+                                anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                                text: Qt.formatDate(new Date(option.modelData.due + "T00:00:00"), "ddd d MMM yyyy")
+                                color: todo.cMuted
+                                font { pixelSize: Root.Theme.textMd; family: Root.Theme.fontUi }
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onPositionChanged: card.suggested = option.index
+                                onClicked: card.complete(option.index)
+                            }
+                        }
                     }
                 }
 
                 ListView {
                     id: list
-                    anchors { fill: parent; topMargin: 6; bottomMargin: 6 }
+                    visible: !card.suggestions.length
+                    anchors { fill: parent; topMargin: 8; bottomMargin: 8 }
                     clip: true
                     spacing: 0
                     model: todo.displayItems
                     boundsBehavior: Flickable.StopAtBounds
                     cacheBuffer: 0
-reuseItems: true
+                    reuseItems: true
 
                     ScrollBar.vertical: ScrollBar {
                         policy: ScrollBar.AsNeeded
@@ -451,13 +322,13 @@ reuseItems: true
                         required property var modelData
                         required property int index
                         width: ListView.view.width
-                        height: 46
-
-                        property bool hovered: false
+                        height: todo.rowH
+                        readonly property alias hovered: hover.hovered
+                        HoverHandler { id: hover }
 
                         Rectangle {
                             anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-                            radius: 10
+                            radius: Root.Theme.radiusMd
                             color: row.hovered ? Root.Theme.ink(0.045) : "transparent"
                             Behavior on color { ColorAnimation { duration: 120 } }
                         }
@@ -482,9 +353,9 @@ reuseItems: true
                                 Text {
                                     id: checkMark
                                     anchors.centerIn: parent
-                                    text: "\u{f00c}"
+                                    text: "\u{f012c}"
                                     font.pixelSize: 9
-                                    font.family: "FiraCode Nerd Font"
+                                    font.family: Root.Theme.fontIcon
                                     color: Root.Theme.panelSolid
                                     visible: row.modelData.done
                                     scale: row.modelData.done ? 1 : 0.4
@@ -503,8 +374,8 @@ reuseItems: true
                                 Layout.fillWidth: true
                                 text: row.modelData.text
                                 color: row.modelData.done ? todo.cMuted : todo.cText
-                                font.pixelSize: 13
-                                font.family: "FiraCode Nerd Font"
+                                font.pixelSize: Root.Theme.textMd
+                                font.family: Root.Theme.fontUi
                                 font.strikeout: row.modelData.done
                                 elide: Text.ElideRight
 
@@ -520,7 +391,7 @@ reuseItems: true
                                 visible: !!row.modelData.due
                                 Layout.preferredHeight: 20
                                 Layout.preferredWidth: dueLabel.implicitWidth + 16
-                                radius: 10
+                                radius: Root.Theme.radiusMd
                                 color: row.modelData.done
                                     ? Root.Theme.ink(0.04)
                                     : Qt.rgba(info.color.r, info.color.g, info.color.b, 0.10)
@@ -529,13 +400,14 @@ reuseItems: true
                                     id: dueLabel
                                     anchors.centerIn: parent
                                     text: parent.info.label
-                                    font.pixelSize: 10
-                                    font.family: "FiraCode Nerd Font"
+                                    font.pixelSize: Root.Theme.textSm
+                                    font.family: Root.Theme.fontUi
                                     color: row.modelData.done ? todo.cMuted : parent.info.color
                                 }
                             }
 
                             Rectangle {
+                                opacity: row.hovered ? 1 : 0
                                 Layout.preferredWidth: 24
                                 Layout.preferredHeight: 24
                                 radius: 12
@@ -545,9 +417,9 @@ reuseItems: true
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "\u{f00d}"
-                                    font.pixelSize: 13
-                                    font.family: "FiraCode Nerd Font"
+                                    text: "\u{f0156}"
+                                    font.pixelSize: Root.Theme.iconSize
+                                    font.family: Root.Theme.fontIcon
                                     color: delMouse.containsMouse ? todo.cRed : todo.cMuted
                                 }
                                 MouseArea {
@@ -558,15 +430,6 @@ reuseItems: true
                                     onClicked: todo.deleteItem(row.modelData._i)
                                 }
                             }
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            acceptedButtons: Qt.NoButton
-                            onEntered: row.hovered = true
-                            onExited: row.hovered = false
-                            propagateComposedEvents: true
                         }
                     }
                 }

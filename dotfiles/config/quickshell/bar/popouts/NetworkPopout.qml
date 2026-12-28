@@ -314,9 +314,9 @@ PanelWindow {
 
                 Text {
                     Layout.fillWidth: true
-                    text: "󰤨  Wireless"
-                    color: Root.Theme.text; font.family: "FiraCode Nerd Font"
-                    font.pixelSize: 13; font.weight: Font.Medium
+                    text: "Wireless"
+                    color: Root.Theme.text; font.family: Root.Theme.fontUi
+                    font.pixelSize: Root.Theme.textMd; font.weight: Font.Medium
                 }
 
                 PopoutToggle {
@@ -331,8 +331,8 @@ PanelWindow {
 
             Text {
                 visible: root.view === "wireless"
-                text: root.networks.length + " networks available"
-                color: Root.Theme.muted; font.pixelSize: 11
+                text: root.networks.length + (root.networks.length === 1 ? " network" : " networks") + " available"
+                color: Root.Theme.muted; font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textSm
             }
 
             // Network list
@@ -357,7 +357,7 @@ PanelWindow {
             Rectangle {
                 visible: root.view === "wireless"
                 Layout.fillWidth: true; implicitHeight: 34
-                radius: 10; color: rescanMa.pressed ? Root.Theme.overlay
+                radius: Root.Theme.radiusMd; color: rescanMa.pressed ? Root.Theme.overlay
                     : rescanMa.containsMouse ? Root.Theme.surface2 : Root.Theme.bg
                 border.width: 1; border.color: Root.Theme.surface2
                 Behavior on color { ColorAnimation { duration: 150 } }
@@ -366,9 +366,9 @@ PanelWindow {
                     anchors.centerIn: parent; spacing: 6
 
                     Text {
-                        text: root.scanning ? "Scanning…" : "󰑓  Rescan networks"
+                        text: root.scanning ? "Scanning…" : "Rescan"
                         color: root.scanning ? Root.Theme.subtext : Root.Theme.accent
-                        font.family: "FiraCode Nerd Font"; font.pixelSize: 12
+                        font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
                     }
 
                     // Spinner
@@ -395,15 +395,15 @@ PanelWindow {
             // ── Ethernet header ───────────────────────────────────────
             Text {
                 visible: root.view === "ethernet"
-                text: "󰈀  Ethernet"; Layout.topMargin: 4
-                color: Root.Theme.text; font.family: "FiraCode Nerd Font"
-                font.pixelSize: 13; font.weight: Font.Medium
+                text: "Ethernet"; Layout.topMargin: 4
+                color: Root.Theme.text; font.family: Root.Theme.fontUi
+                font.pixelSize: Root.Theme.textMd; font.weight: Font.Medium
             }
 
             Text {
                 visible: root.view === "ethernet"
-                text: root.ethernetDevices.length + " devices available"
-                color: Root.Theme.muted; font.pixelSize: 11
+                text: root.ethernetDevices.length + (root.ethernetDevices.length === 1 ? " device" : " devices") + " available"
+                color: Root.Theme.muted; font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textSm
             }
 
             // Ethernet device list
@@ -443,7 +443,7 @@ PanelWindow {
         implicitHeight: 26
 
         Rectangle {
-            anchors.fill: parent; radius: 8
+            anchors.fill: parent; radius: Root.Theme.radiusMd
             color: tab.active ? Root.Theme.accent : (tMa.containsMouse ? Root.Theme.surface2 : "transparent")
             Behavior on color { ColorAnimation { duration: 150 } }
 
@@ -452,7 +452,7 @@ PanelWindow {
                 anchors.centerIn: parent
                 text: tab.tabLabel
                 color: tab.active ? Root.Theme.bg : Root.Theme.subtext
-                font.family: "FiraCode Nerd Font"; font.pixelSize: 12
+                font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
             }
         }
 
@@ -474,7 +474,7 @@ PanelWindow {
 
             Rectangle {
                 id: thumb
-                width: 16; height: 16; radius: 8
+                width: 16; height: 16; radius: Root.Theme.radiusMd
                 anchors.verticalCenter: parent.verticalCenter
                 x: tog.isChecked ? parent.width - width - 3 : 3
                 color: Root.Theme.text
@@ -496,7 +496,7 @@ PanelWindow {
         implicitHeight: 32
 
         Rectangle {
-            anchors.fill: parent; radius: 8
+            anchors.fill: parent; radius: Root.Theme.radiusMd
             color: btn.isEnabled
                 ? (bMa.pressed
                     ? (btn.primary ? Root.Theme.accent2 : Root.Theme.overlay)
@@ -510,7 +510,7 @@ PanelWindow {
                 anchors.centerIn: parent
                 text: btn.label
                 color: btn.primary ? Root.Theme.bg : (btn.isEnabled ? Root.Theme.text : Root.Theme.muted)
-                font.pixelSize: 12
+                font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
             }
         }
 
@@ -534,7 +534,7 @@ PanelWindow {
         Behavior on scale   { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
         Rectangle {
-            anchors.fill: parent; radius: 8
+            anchors.fill: parent; radius: Root.Theme.radiusMd
             color: rowMa.pressed ? Root.Theme.overlay
                 : rowMa.containsMouse ? Root.Theme.surface2
                 : netRow.net && netRow.net.active ? Qt.rgba(0.537, 0.706, 0.980, 0.12)
@@ -558,20 +558,20 @@ PanelWindow {
                         return "󰤯"
                     }
                     color: netRow.net && netRow.net.active ? Root.Theme.text : Root.Theme.subtext
-                    font.family: "FiraCode Nerd Font"; font.pixelSize: 14
+                    font.family: Root.Theme.fontIcon; font.pixelSize: Root.Theme.iconSize
                 }
 
                 Text {
                     visible: netRow.net && netRow.net.isSecure
                     text: "󰌋"
-                    color: Root.Theme.muted; font.family: "FiraCode Nerd Font"; font.pixelSize: 11
+                    color: Root.Theme.muted; font.family: Root.Theme.fontIcon; font.pixelSize: 11
                 }
 
                 Text {
                     Layout.fillWidth: true
                     text: netRow.net ? netRow.net.ssid : ""
                     color: netRow.net && netRow.net.active ? Root.Theme.text : Root.Theme.subtext
-                    font.pixelSize: 12
+                    font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
                     font.weight: netRow.net && netRow.net.active ? Font.Medium : Font.Normal
                     elide: Text.ElideRight
                 }
@@ -591,7 +591,7 @@ PanelWindow {
                     // Connecting spinner
                     Rectangle {
                         visible: netRow.isConnecting
-                        anchors.centerIn: parent; width: 16; height: 16; radius: 8
+                        anchors.centerIn: parent; width: 16; height: 16; radius: Root.Theme.radiusMd
                         color: "transparent"; border.width: 2; border.color: Root.Theme.accent
                         RotationAnimation on rotation {
                             running: netRow.isConnecting; from: 0; to: 360
@@ -604,7 +604,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         text: netRow.net && netRow.net.active ? "󰌸" : "󰌷"
                         color: netRow.net && netRow.net.active ? Root.Theme.bg : Root.Theme.text
-                        font.family: "FiraCode Nerd Font"; font.pixelSize: 13
+                        font.family: Root.Theme.fontIcon; font.pixelSize: Root.Theme.iconSize
                     }
 
                     MouseArea {
@@ -644,7 +644,7 @@ PanelWindow {
         implicitHeight: 38
 
         Rectangle {
-            anchors.fill: parent; radius: 8
+            anchors.fill: parent; radius: Root.Theme.radiusMd
             color: ethMa.pressed ? Root.Theme.overlay
                 : ethMa.containsMouse ? Root.Theme.surface2
                 : ethRow.dev && ethRow.dev.connected ? Qt.rgba(0.537, 0.706, 0.980, 0.12) : "transparent"
@@ -658,14 +658,14 @@ PanelWindow {
                 Text {
                     text: "󰈀"
                     color: ethRow.dev && ethRow.dev.connected ? Root.Theme.text : Root.Theme.subtext
-                    font.family: "FiraCode Nerd Font"; font.pixelSize: 14
+                    font.family: Root.Theme.fontIcon; font.pixelSize: Root.Theme.iconSize
                 }
 
                 Text {
                     Layout.fillWidth: true
                     text: ethRow.dev ? (ethRow.dev.interface || "Unknown") : ""
                     color: ethRow.dev && ethRow.dev.connected ? Root.Theme.text : Root.Theme.subtext
-                    font.pixelSize: 12
+                    font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
                     font.weight: ethRow.dev && ethRow.dev.connected ? Font.Medium : Font.Normal
                 }
 
@@ -683,7 +683,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         text: ethRow.dev && ethRow.dev.connected ? "󰌸" : "󰌷"
                         color: ethRow.dev && ethRow.dev.connected ? Root.Theme.bg : Root.Theme.text
-                        font.family: "FiraCode Nerd Font"; font.pixelSize: 13
+                        font.family: Root.Theme.fontIcon; font.pixelSize: Root.Theme.iconSize
                     }
 
                     MouseArea {

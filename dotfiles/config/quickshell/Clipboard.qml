@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import "." as Root
 
 // Clipboard history: type to search, Enter or a click copies it again
@@ -27,16 +26,21 @@ Root.Drawer {
             list.positionViewAtIndex(selected, ListView.Contain)
         }
 
-        Root.DrawerHeader {
-            id: header
+        // As tall as what is in it, up to the cap
+        readonly property int wanted: Math.min(560, search.height + 16 + Math.max(48, list.contentHeight))
+        onWantedChanged: clipboard.cardH = wanted
+        Component.onCompleted: clipboard.cardH = wanted
+
+        Root.PanelField {
+            id: search
             anchors { top: parent.top; left: parent.left; right: parent.right }
-            icon: "󰅍"
-            title: "CLIPBOARD"
-            Text {
-                text: view.shown.length
-                font { pixelSize: 11; family: Root.Theme.fontFamily }
-                color: Root.Theme.muted
-            }
+            placeholder: "Search clipboard"
+            onTextChanged: { view.selected = 0; list.positionViewAtBeginning() }
+            onEscaped: clipboard.close()
+            onAccepted: view.use(view.shown[view.selected])
+            onMoved: by => view.step(by)
+            onRemoved: if (view.shown[view.selected]) Root.ClipStore.remove(view.shown[view.selected].id)
+
             Root.TextButton {
                 visible: Root.ClipStore.entries.length > 0
                 text: "Clear"
@@ -46,11 +50,9 @@ Root.Drawer {
 
         ListView {
             id: list
-            anchors { top: header.bottom; left: parent.left; right: parent.right; bottom: searchArea.top; topMargin: 4; bottomMargin: 4 }
+            anchors { top: search.bottom; left: parent.left; right: parent.right; bottom: parent.bottom; topMargin: 8; bottomMargin: 8 }
             clip: true
             model: view.shown
-            // Newest next to the search field, like the launcher
-            verticalLayoutDirection: ListView.BottomToTop
             boundsBehavior: Flickable.StopAtBounds
 
             delegate: Item {
@@ -59,11 +61,11 @@ Root.Drawer {
                 required property int index
                 readonly property bool isSelected: index === view.selected
                 width: ListView.view.width
-                height: modelData.image ? 112 : 46
+                height: modelData.image ? 112 : 48
 
                 Rectangle {
                     anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-                    radius: 10
+                    radius: Root.Theme.radiusMd
                     color: row.isSelected ? Root.Theme.ink(0.07) : "transparent"
                 }
                 MouseArea {
@@ -93,7 +95,7 @@ Root.Drawer {
                     maximumLineCount: 2
                     wrapMode: Text.Wrap
                     color: row.isSelected ? Root.Theme.bright : Root.Theme.text
-                    font { pixelSize: 12; family: Root.Theme.fontFamily }
+                    font { pixelSize: Root.Theme.textMd; family: Root.Theme.fontUi }
                 }
                 Root.TextButton {
                     id: remove
@@ -107,60 +109,10 @@ Root.Drawer {
         Text {
             anchors.centerIn: list
             visible: view.shown.length === 0
-            text: search.text ? "No results for \"" + search.text + "\"" : "Nothing copied yet"
+            text: search.text ? "Nothing found" : "Nothing copied yet"
             textFormat: Text.PlainText
             color: Root.Theme.muted
-            font { pixelSize: 12; family: Root.Theme.fontFamily }
-        }
-
-        Item {
-            id: searchArea
-            anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
-            height: 60
-            Rectangle {
-                anchors { top: parent.top; left: parent.left; right: parent.right }
-                height: 1
-                color: search.activeFocus ? Root.Theme.focusRing : Root.Theme.ink(0.06)
-            }
-            RowLayout {
-                anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
-                spacing: 12
-                Text {
-                    text: "\u{f002}"
-                    color: search.text ? Root.Theme.accent : Root.Theme.muted
-                    font { pixelSize: 15; family: Root.Theme.fontFamily }
-                }
-                TextInput {
-                    id: search
-                    Layout.fillWidth: true
-                    clip: true
-                    color: Root.Theme.text
-                    selectionColor: Root.Theme.ink(0.25)
-                    font { pixelSize: 15; family: Root.Theme.fontFamily; weight: Font.Light }
-                    onTextChanged: { view.selected = 0; list.positionViewAtBeginning() }
-                    Keys.onReturnPressed: view.use(view.shown[view.selected])
-                    Keys.onEnterPressed: view.use(view.shown[view.selected])
-                    Keys.onUpPressed: view.step(1)
-                    Keys.onDownPressed: view.step(-1)
-                    Keys.onPressed: event => {
-                        if (event.key !== Qt.Key_Delete || !(event.modifiers & Qt.ShiftModifier)) return
-                        const entry = view.shown[view.selected]
-                        if (entry) Root.ClipStore.remove(entry.id)
-                        event.accepted = true
-                    }
-                    Text {
-                        visible: !search.text
-                        text: "Search clipboard..."
-                        color: Root.Theme.muted
-                        font: search.font
-                    }
-                }
-                Text {
-                    text: "↵ copy   ⇧Del remove"
-                    color: Root.Theme.muted
-                    font { pixelSize: 10; family: Root.Theme.fontFamily }
-                }
-            }
+            font { pixelSize: Root.Theme.textMd; family: Root.Theme.fontUi }
         }
     }
 }

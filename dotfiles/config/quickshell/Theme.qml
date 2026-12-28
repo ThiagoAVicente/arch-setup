@@ -37,10 +37,8 @@ QtObject {
 
     // ── Shared surface language ──────────────────────────────────────────
     // One surface, one hairline everywhere (bar, popouts, modals, OSD)
-    readonly property color panel:         light ? Qt.rgba(0.965, 0.965, 0.97, 0.94) : Qt.rgba(0.063, 0.063, 0.071, 0.92)
+    readonly property color panel:         light ? Qt.rgba(0.965, 0.965, 0.97, 1) : Qt.rgba(0.063, 0.063, 0.071, 1)
     readonly property color panelSolid:    light ? "#fafafb" : "#0f0f11"
-    // Frosted variant, blurred through BackgroundEffect.blurRegion
-    readonly property color panelFrost:    light ? Qt.rgba(0.96, 0.96, 0.97, 0.80) : Qt.rgba(0.055, 0.055, 0.067, 0.72)
     readonly property color hairline:      ink(0.09)
     readonly property color panelHi:       ink(0.06)
     readonly property color focusRing:     ink(0.25)
@@ -56,7 +54,7 @@ QtObject {
     readonly property color glassHi:       ink(0.12)
 
     // ── Bar (flush, single hairline) ──────────────────────────────────────
-    readonly property color barBg:         customBg ? fade(customBg, panel.a) : panel
+    readonly property color barBg:         customBg ? fade(customBg, 1) : panel
     readonly property color barText:       customText ? fade(customText, 1) : light ? "#1a1a1d" : "#f2f2f4"
     readonly property color barSubtext:    customText ? fade(customText, 0.8) : light ? "#3c3c42" : "#c9c9cf"
     readonly property color barMuted:      customText ? fade(customText, 0.55) : light ? "#76767e" : "#8f8f96"
@@ -69,10 +67,8 @@ QtObject {
     readonly property color barHoverStrong:ink(0.10)
 
     // Typography
-    readonly property string fontFamily: "FiraCode Nerd Font"
     readonly property string fontMono:   "FiraCode Nerd Font Mono"
-    // Text, and the Material icons in the Nerd Font. fontFamily and fontMono
-    // are what the panels not yet moved to these still use
+    // Text, and the Material icons (nf-md) in the Nerd Font
     readonly property string fontUi:     "Adwaita Sans"
     readonly property string fontIcon:   "FiraCode Nerd Font"
     readonly property int textSm: 11

@@ -24,6 +24,7 @@ Desktop 1.0 Desktop.qml
 Dim 1.0 Dim.qml
 Drawer 1.0 Drawer.qml
 DrawerHeader 1.0 DrawerHeader.qml
+PanelField 1.0 PanelField.qml
 TextButton 1.0 TextButton.qml
 Clipboard 1.0 Clipboard.qml
 Keybinds 1.0 Keybinds.qml

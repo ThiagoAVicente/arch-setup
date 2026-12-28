@@ -10,7 +10,7 @@ Rectangle {
 
     implicitWidth: label.implicitWidth + 16
     implicitHeight: 24
-    radius: 8
+    radius: Root.Theme.radiusMd
     color: on ? Root.Theme.ink(0.14) : area.containsMouse ? Root.Theme.ink(0.10) : "transparent"
     Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -18,7 +18,7 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         color: button.on || area.containsMouse ? Root.Theme.bright : Root.Theme.muted
-        font { pixelSize: 11; family: Root.Theme.fontFamily }
+        font { pixelSize: Root.Theme.textSm; family: Root.Theme.fontUi }
     }
     MouseArea {
         id: area

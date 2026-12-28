@@ -31,10 +31,10 @@ Item {
         id: card
         anchors { left: parent.left; right: parent.right }
         implicitHeight: inner.implicitHeight + 26
-        color: Root.Theme.panelFrost
+        color: Root.Theme.barBg
         border.color: popup.isCritical ? Qt.rgba(0.85, 0.48, 0.55, 0.4) : Root.Theme.hairline
         border.width: 1
-        radius: 14
+        radius: Root.Theme.radiusLg
 
         // Inset top highlight
         Rectangle {
@@ -78,11 +78,10 @@ Item {
                     spacing: 2
 
                     Text {
-                        text: (popup.notification?.appName ?? "").toUpperCase()
+                        text: popup.notification?.appName ?? ""
                         color: popup.isCritical ? Root.Theme.critical : Root.Theme.ink(0.35)
-                        font.pixelSize: 9
-                        font.letterSpacing: 1.4
-                        font.family: "FiraCode Nerd Font"
+                        font.pixelSize: Root.Theme.textSm
+                        font.family: Root.Theme.fontUi
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                         visible: text !== ""
@@ -91,9 +90,9 @@ Item {
                     Text {
                         text: popup.notification?.summary ?? "Notification"
                         color: Root.Theme.ink(0.92)
-                        font.pixelSize: 13
+                        font.pixelSize: Root.Theme.textMd
                         font.weight: Font.DemiBold
-                        font.family: "FiraCode Nerd Font"
+                        font.family: Root.Theme.fontUi
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
@@ -103,7 +102,7 @@ Item {
                 Rectangle {
                     id: closeBtn
                     width: 20; height: 20
-                    radius: 10
+                    radius: Root.Theme.radiusMd
                     color: closeMouse.containsMouse ? Root.Theme.ink(0.12) : "transparent"
                     Layout.alignment: Qt.AlignTop
 
@@ -111,9 +110,9 @@ Item {
 
                     Text {
                         anchors.centerIn: parent
-                        text: "✕"
+                        text: "\u{f0156}"
                         color: closeMouse.containsMouse ? Root.Theme.ink(0.9) : Root.Theme.ink(0.35)
-                        font.pixelSize: 10
+                        font.family: Root.Theme.fontIcon; font.pixelSize: 10
 
                         Behavior on color { ColorAnimation { duration: 120 } }
                     }
@@ -132,8 +131,8 @@ Item {
             Text {
                 text: popup.notification?.body ?? ""
                 color: Root.Theme.ink(0.62)
-                font.pixelSize: 12
-                font.family: "FiraCode Nerd Font"
+                font.pixelSize: Root.Theme.textMd
+                font.family: Root.Theme.fontUi
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
                 visible: text !== ""
@@ -161,7 +160,7 @@ Item {
                         Layout.preferredHeight: 26
                         Layout.preferredWidth: Math.max(actionLabel.implicitWidth + 26, 60)
                         color: actionMouse.containsMouse ? Root.Theme.text : "transparent"
-                        radius: 8
+                        radius: Root.Theme.radiusMd
                         border.color: actionMouse.containsMouse ? "transparent" : Root.Theme.ink(0.12)
                         border.width: 1
 
@@ -172,8 +171,8 @@ Item {
                             anchors.centerIn: parent
                             text: parent.modelData?.text ?? ""
                             color: actionMouse.containsMouse ? Root.Theme.panelSolid : Root.Theme.ink(0.78)
-                            font.pixelSize: 11
-                            font.family: "FiraCode Nerd Font"
+                            font.pixelSize: Root.Theme.textSm
+                            font.family: Root.Theme.fontUi
 
                             Behavior on color { ColorAnimation { duration: 130 } }
                         }

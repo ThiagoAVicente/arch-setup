@@ -2,27 +2,21 @@ import QtQuick
 import QtQuick.Layouts
 import "." as Root
 
-// Title row of a drawer; children go at its right end
+// Title row of a panel; children go at its right end
 Item {
     id: header
-    property string icon
     property string title
     default property alias actions: row.data
-    height: 44
+    implicitHeight: 52
 
     RowLayout {
         id: row
-        anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
-        spacing: 10
-        Text {
-            text: header.icon
-            font { pixelSize: 13; family: Root.Theme.fontFamily }
-            color: Root.Theme.subtext
-        }
+        anchors { fill: parent; leftMargin: 20; rightMargin: 14 }
+        spacing: 4
         Text {
             text: header.title
-            font { pixelSize: 10; letterSpacing: 2; family: Root.Theme.fontFamily }
-            color: Root.Theme.muted
+            font { pixelSize: Root.Theme.textLg; family: Root.Theme.fontUi; weight: Font.DemiBold }
+            color: Root.Theme.text
             Layout.fillWidth: true
         }
     }

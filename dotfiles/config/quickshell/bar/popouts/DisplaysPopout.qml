@@ -92,9 +92,9 @@ PanelWindow {
             Text {
                 Layout.topMargin: 4
                 Layout.bottomMargin: 4
-                text: "󰍺  Displays"
-                color: Root.Theme.text; font.family: "FiraCode Nerd Font"
-                font.pixelSize: 13; font.weight: Font.Medium
+                text: "Displays"
+                color: Root.Theme.text; font.family: Root.Theme.fontUi
+                font.pixelSize: Root.Theme.textMd; font.weight: Font.Medium
             }
 
             Repeater {
@@ -124,7 +124,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     Layout.leftMargin: 10
                     text: "Other screen"
-                    color: Root.Theme.muted; font.pixelSize: 11
+                    color: Root.Theme.muted; font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textSm
                 }
 
                 Repeater {
@@ -141,7 +141,7 @@ PanelWindow {
                         implicitWidth: 28; implicitHeight: 26
 
                         Rectangle {
-                            anchors.fill: parent; radius: 8
+                            anchors.fill: parent; radius: Root.Theme.radiusMd
                             color: sideBtn.selected ? Root.Theme.text
                                 : sideMa.containsMouse ? Root.Theme.surface2 : "transparent"
                             Behavior on color { ColorAnimation { duration: 150 } }
@@ -150,7 +150,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: sideBtn.modelData.icon
                             color: sideBtn.selected ? Root.Theme.bg : Root.Theme.subtext
-                            font.family: "FiraCode Nerd Font"; font.pixelSize: 13
+                            font.family: Root.Theme.fontIcon; font.pixelSize: Root.Theme.iconSize
                         }
                         MouseArea {
                             id: sideMa; anchors.fill: parent; hoverEnabled: true
@@ -172,7 +172,7 @@ PanelWindow {
                 Text {
                     Layout.fillWidth: true
                     text: "Workspace numbers"
-                    color: Root.Theme.subtext; font.pixelSize: 12
+                    color: Root.Theme.subtext; font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
                 }
 
                 Toggle {
@@ -196,7 +196,7 @@ PanelWindow {
         implicitHeight: 34
 
         Rectangle {
-            anchors.fill: parent; radius: 8
+            anchors.fill: parent; radius: Root.Theme.radiusMd
             color: rowMa.pressed ? Root.Theme.overlay
                 : rowMa.containsMouse ? Root.Theme.surface2
                 : modeRow.selected ? Qt.rgba(0.537, 0.706, 0.980, 0.12) : "transparent"
@@ -211,14 +211,14 @@ PanelWindow {
                 Text {
                     text: modeRow.iconText
                     color: modeRow.selected ? Root.Theme.text : Root.Theme.subtext
-                    font.family: "FiraCode Nerd Font"; font.pixelSize: 15
+                    font.family: Root.Theme.fontIcon; font.pixelSize: Root.Theme.iconSize
                 }
 
                 Text {
                     Layout.fillWidth: true
                     text: modeRow.label
                     color: modeRow.selected ? Root.Theme.text : Root.Theme.subtext
-                    font.pixelSize: 12
+                    font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
                     font.weight: modeRow.selected ? Font.Medium : Font.Normal
                 }
 
@@ -226,7 +226,7 @@ PanelWindow {
                     visible: modeRow.selected
                     text: "󰄬"
                     color: Root.Theme.text
-                    font.family: "FiraCode Nerd Font"; font.pixelSize: 13
+                    font.family: Root.Theme.fontIcon; font.pixelSize: Root.Theme.iconSize
                 }
             }
         }
@@ -251,7 +251,7 @@ PanelWindow {
             Behavior on color { ColorAnimation { duration: 200 } }
 
             Rectangle {
-                width: 16; height: 16; radius: 8
+                width: 16; height: 16; radius: Root.Theme.radiusMd
                 anchors.verticalCenter: parent.verticalCenter
                 x: tog.isChecked ? parent.width - width - 3 : 3
                 color: Root.Theme.text

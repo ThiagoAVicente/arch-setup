@@ -129,18 +129,6 @@ PanelWindow {
         return p === undefined ? -1 : p
     }
 
-    function batteryIcon(pct) {
-        if (pct < 0) return ""
-        if (pct >= 95) return "󰁹"
-        if (pct >= 80) return "󰂂"
-        if (pct >= 65) return "󰂀"
-        if (pct >= 50) return "󰁿"
-        if (pct >= 35) return "󰁽"
-        if (pct >= 20) return "󰁼"
-        if (pct >= 5)  return "󰁻"
-        return "󰁺"
-    }
-
     // ── UI ─────────────────────────────────────────────────────────────
     Item {
         id: card
@@ -160,9 +148,9 @@ PanelWindow {
             // ── Header ────────────────────────────────────────────────
             Text {
                 Layout.topMargin: 4
-                text: "󰂯  Bluetooth"
-                color: Root.Theme.text; font.family: "FiraCode Nerd Font"
-                font.pixelSize: 13; font.weight: Font.Medium
+                text: "Bluetooth"
+                color: Root.Theme.text; font.family: Root.Theme.fontUi
+                font.pixelSize: Root.Theme.textMd; font.weight: Font.Medium
             }
 
             // Enabled toggle
@@ -172,7 +160,7 @@ PanelWindow {
                 Text {
                     Layout.fillWidth: true
                     text: "Enabled"
-                    color: Root.Theme.subtext; font.pixelSize: 12
+                    color: Root.Theme.subtext; font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
                 }
 
                 BtToggle {
@@ -191,7 +179,7 @@ PanelWindow {
                 Text {
                     Layout.fillWidth: true
                     text: "Scan for devices"
-                    color: Root.Theme.subtext; font.pixelSize: 12
+                    color: Root.Theme.subtext; font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
                 }
 
                 BtToggle {
@@ -213,7 +201,7 @@ PanelWindow {
                     if (conn > 0) s += " · " + conn + " connected"
                     return s
                 }
-                color: Root.Theme.muted; font.pixelSize: 11; Layout.topMargin: 2
+                color: Root.Theme.muted; font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textSm; Layout.topMargin: 2
             }
 
             // ── Device list ───────────────────────────────────────────
@@ -230,7 +218,7 @@ PanelWindow {
                     device: modelData
                     iconText: root.btIcon(modelData.icon)
                     readonly property int pct: root.devBattery(modelData)
-                    battText: pct < 0 ? "" : root.batteryIcon(pct) + " " + pct + "%"
+                    battText: pct < 0 ? "" : pct + "%"
                     battLow: pct >= 0 && pct < 20
                 }
             }
@@ -238,7 +226,7 @@ PanelWindow {
             // ── Settings button ───────────────────────────────────────
             Rectangle {
                 Layout.fillWidth: true; Layout.topMargin: 6
-                implicitHeight: 34; radius: 10
+                implicitHeight: 34; radius: Root.Theme.radiusMd
                 color: settingsMa.pressed ? Root.Theme.overlay
                     : settingsMa.containsMouse ? Root.Theme.surface2 : Root.Theme.bg
                 border.width: 1; border.color: Root.Theme.surface2
@@ -246,8 +234,8 @@ PanelWindow {
 
                 Text {
                     anchors.centerIn: parent
-                    text: "󰒓  Open Settings"
-                    color: Root.Theme.accent; font.family: "FiraCode Nerd Font"; font.pixelSize: 12
+                    text: "Open settings"
+                    color: Root.Theme.accent; font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
                 }
 
                 MouseArea {
@@ -275,7 +263,7 @@ PanelWindow {
             Behavior on color { ColorAnimation { duration: 200 } }
 
             Rectangle {
-                width: 16; height: 16; radius: 8
+                width: 16; height: 16; radius: Root.Theme.radiusMd
                 anchors.verticalCenter: parent.verticalCenter
                 x: btTog.isChecked ? parent.width - width - 3 : 3
                 color: Root.Theme.text
@@ -306,7 +294,7 @@ PanelWindow {
         Behavior on scale   { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
         Rectangle {
-            anchors.fill: parent; radius: 8
+            anchors.fill: parent; radius: Root.Theme.radiusMd
             color: devMa.pressed ? Root.Theme.overlay
                 : devMa.containsMouse ? Root.Theme.surface2
                 : devRow.isConnected ? Qt.rgba(0.537, 0.706, 0.980, 0.12) : "transparent"
@@ -321,14 +309,14 @@ PanelWindow {
                 Text {
                     text: devRow.iconText
                     color: devRow.isConnected ? Root.Theme.text : Root.Theme.subtext
-                    font.family: "FiraCode Nerd Font"; font.pixelSize: 15
+                    font.family: Root.Theme.fontIcon; font.pixelSize: Root.Theme.iconSize
                 }
 
                 Text {
                     Layout.fillWidth: true
                     text: devRow.device?.name ?? ""
                     color: devRow.isConnected ? Root.Theme.text : Root.Theme.subtext
-                    font.pixelSize: 12
+                    font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
                     font.weight: devRow.isConnected ? Font.Medium : Font.Normal
                     elide: Text.ElideRight
                 }
@@ -338,7 +326,7 @@ PanelWindow {
                     visible: devRow.battText.length > 0
                     text: devRow.battText
                     color: devRow.battLow ? Root.Theme.critical : Root.Theme.muted
-                    font.family: "FiraCode Nerd Font"; font.pixelSize: 12
+                    font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
                 }
 
                 // Connect button
@@ -356,7 +344,7 @@ PanelWindow {
                     // Connecting spinner
                     Rectangle {
                         visible: devRow.isConnecting
-                        anchors.centerIn: parent; width: 16; height: 16; radius: 8
+                        anchors.centerIn: parent; width: 16; height: 16; radius: Root.Theme.radiusMd
                         color: "transparent"; border.width: 2; border.color: Root.Theme.accent
                         RotationAnimation on rotation {
                             running: devRow.isConnecting; from: 0; to: 360
@@ -369,7 +357,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         text: devRow.isConnected ? "󰌸" : "󰌷"
                         color: devRow.isConnected ? Root.Theme.bg : Root.Theme.text
-                        font.family: "FiraCode Nerd Font"; font.pixelSize: 13
+                        font.family: Root.Theme.fontIcon; font.pixelSize: Root.Theme.iconSize
                     }
 
                     MouseArea {
@@ -397,7 +385,7 @@ PanelWindow {
                         Text {
                             anchors.centerIn: parent; text: "󰆴"
                             color: forgMa.containsMouse ? Root.Theme.critical : Root.Theme.muted
-                            font.family: "FiraCode Nerd Font"; font.pixelSize: 13
+                            font.family: Root.Theme.fontIcon; font.pixelSize: Root.Theme.iconSize
                         }
 
                         MouseArea {

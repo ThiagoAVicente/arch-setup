@@ -1,7 +1,6 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
-import QtQuick.Layouts
 import "." as Root
 
 Scope {
@@ -12,7 +11,7 @@ Scope {
     // Height follows the results, up to eight of them
     readonly property int searchH: 52
     readonly property int rowH: 48
-    readonly property int fullH: searchH + 17 + rowH * Math.max(1, Math.min(8, filteredApps.length))
+    readonly property int fullH: searchH + 16 + rowH * Math.max(1, Math.min(8, filteredApps.length))
 
     function toggle() {
         visible = !visible
@@ -135,54 +134,21 @@ Scope {
 
             MouseArea { anchors.fill: parent; onClicked: {} }
 
-            RowLayout {
-                id: searchRow
-                anchors { top: parent.top; left: parent.left; right: parent.right; leftMargin: 20; rightMargin: 20 }
+            Root.PanelField {
+                id: searchField
+                anchors { top: parent.top; left: parent.left; right: parent.right }
                 height: launcher.searchH
-                spacing: 12
-
-                Text {
-                    text: "\u{f0349}"
-                    color: Root.Theme.muted
-                    font { pixelSize: Root.Theme.iconSize; family: Root.Theme.fontIcon }
-                }
-                TextInput {
-                    id: searchField
-                    Layout.fillWidth: true
-                    clip: true
-                    focus: true
-                    color: Root.Theme.text
-                    selectionColor: Root.Theme.ink(0.25)
-                    font { pixelSize: Root.Theme.textLg; family: Root.Theme.fontUi }
-
-                    onTextChanged: { launcher.filterApps(text); appList.positionViewAtBeginning() }
-                    Component.onCompleted: forceActiveFocus()
-
-                    Keys.onEscapePressed: launcher.close()
-                    Keys.onReturnPressed: launcher.launchApp(launcher.filteredApps[launcher.selectedIndex])
-                    Keys.onEnterPressed: launcher.launchApp(launcher.filteredApps[launcher.selectedIndex])
-                    Keys.onUpPressed: launcher.select(launcher.selectedIndex - 1)
-                    Keys.onDownPressed: launcher.select(launcher.selectedIndex + 1)
-                    Keys.onTabPressed: launcher.select((launcher.selectedIndex + 1) % Math.max(1, launcher.filteredApps.length))
-
-                    Text {
-                        visible: !searchField.text
-                        text: "Search apps"
-                        color: Root.Theme.muted
-                        font: searchField.font
-                    }
-                }
-            }
-            Rectangle {
-                id: line
-                anchors { top: searchRow.bottom; left: parent.left; right: parent.right }
-                height: 1
-                color: Root.Theme.ink(0.06)
+                focus: true
+                placeholder: "Search apps"
+                onTextChanged: { launcher.filterApps(text); appList.positionViewAtBeginning() }
+                onEscaped: launcher.close()
+                onAccepted: launcher.launchApp(launcher.filteredApps[launcher.selectedIndex])
+                onMoved: by => launcher.select(launcher.selectedIndex + by)
             }
 
             ListView {
                 id: appList
-                anchors { top: line.bottom; left: parent.left; right: parent.right; bottom: parent.bottom; margins: 8 }
+                anchors { top: searchField.bottom; left: parent.left; right: parent.right; bottom: parent.bottom; margins: 8 }
                 clip: true
                 model: launcher.filteredApps
                 boundsBehavior: Flickable.StopAtBounds

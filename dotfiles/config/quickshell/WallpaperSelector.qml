@@ -222,7 +222,7 @@ Scope {
             id: goo
             // A strip along the bar: wide under a horizontal bar, tall beside a side bar
             fullW: vertical ? 264 : 940
-            fullH: vertical ? 720 : 240
+            fullH: vertical ? 720 : 212
             onClosed: wallpaperSelector.visible = false
         }
 
@@ -238,50 +238,10 @@ Scope {
 
             MouseArea { anchors.fill: parent; onClicked: {} }
 
-            // ── Header ─────────────────────────────────────────────────────
-            Item {
-                id: header
-                anchors { top: parent.top; left: parent.left; right: parent.right }
-                height: 44
-
-                RowLayout {
-                    anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
-                    spacing: 10
-
-                    Text {
-                        text: "\u{f03e}"
-                        font.pixelSize: 13
-                        font.family: "FiraCode Nerd Font"
-                        color: Root.Theme.subtext
-                    }
-                    Text {
-                        text: "WALLPAPERS"
-                        font.pixelSize: 10
-                        font.family: "FiraCode Nerd Font"
-                        font.letterSpacing: 2
-                        color: Root.Theme.muted
-                        Layout.fillWidth: true
-                    }
-                    Text {
-                        visible: wallpaperSelector.wallpapers.length > 0
-                        text: (thumbList.currentIndex + 1) + "/" + wallpaperSelector.wallpapers.length
-                        font.pixelSize: 11
-                        font.family: "FiraCode Nerd Font"
-                        color: Root.Theme.muted
-                    }
-                }
-
-                Rectangle {
-                    anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
-                    height: 1
-                    color: Root.Theme.ink(0.06)
-                }
-            }
-
             // ── Carousel, selection stays centred, the strip scrolls ──────
             ListView {
                 id: thumbList
-                anchors { top: header.bottom; left: parent.left; right: parent.right; bottom: footer.top }
+                anchors { top: parent.top; left: parent.left; right: parent.right; bottom: footer.top; topMargin: 8 }
                 readonly property bool vertical: goo.vertical
                 orientation: vertical ? ListView.Vertical : ListView.Horizontal
                 spacing: 14
@@ -349,7 +309,7 @@ Scope {
                         anchors.centerIn: parent
                         width: wallpaperSelector.thumbW
                         height: wallpaperSelector.thumbH
-                        radius: 10
+                        radius: Root.Theme.radiusMd
                         color: Root.Theme.bg
                         border.color: wpItem.isSel ? Root.Theme.ink(0.35) : Root.Theme.ink(0.07)
                         border.width: 1
@@ -380,8 +340,8 @@ Scope {
                         Text {
                             anchors.centerIn: parent
                             visible: wpItem.modelData.isVideo && thumbImg.status !== Image.Ready
-                            text: "▶"
-                            font.pixelSize: 28
+                            text: "\u{f040a}"
+                            font.family: Root.Theme.fontIcon; font.pixelSize: 28
                             color: Root.Theme.text
                             opacity: wpItem.isSel ? 1.0 : (wpMa.containsMouse ? 0.85 : 0.6)
                         }
@@ -421,26 +381,23 @@ Scope {
 
                     Text {
                         visible: wallpaperSelector.current?.isVideo ?? false
-                        text: "LIVE"
-                        font.pixelSize: 9
-                        font.family: "FiraCode Nerd Font"
-                        font.letterSpacing: 1.5
+                        text: "Video"
+                        font.pixelSize: Root.Theme.textSm
+                        font.family: Root.Theme.fontUi
                         color: Root.Theme.ok
                     }
                     Text {
                         Layout.fillWidth: true
                         text: wallpaperSelector.current ? wallpaperSelector.current.path.split("/").pop() : ""
-                        font.pixelSize: 11
-                        font.family: "FiraCode Nerd Font"
+                        font.pixelSize: Root.Theme.textSm
+                        font.family: Root.Theme.fontUi
                         color: Root.Theme.subtext
                         elide: Text.ElideMiddle
                     }
                     Text {
-                        // No room beside the name in the narrow strip
-                        visible: !thumbList.vertical
-                        text: "←/→ browse · enter apply · esc close"
-                        font.pixelSize: 10
-                        font.family: "FiraCode Nerd Font"
+                        visible: wallpaperSelector.wallpapers.length > 0
+                        text: (thumbList.currentIndex + 1) + " of " + wallpaperSelector.wallpapers.length
+                        font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textSm
                         color: Root.Theme.muted
                     }
                 }

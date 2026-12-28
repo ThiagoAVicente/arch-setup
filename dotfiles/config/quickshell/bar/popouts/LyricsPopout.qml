@@ -114,8 +114,8 @@ PanelWindow {
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
                 color: current ? Root.Theme.barText : Root.Theme.barMuted
-                font.family: Root.Theme.fontFamily
-                font.pixelSize: 16
+                font.family: Root.Theme.fontUi
+                font.pixelSize: Root.Theme.textLg
                 font.weight: current ? Font.DemiBold : Font.Normal
                 // Lines further from the current one fade out
                 opacity: current ? 1 : Math.max(0.25, 0.8 - 0.22 * (distance - 1))
@@ -150,8 +150,8 @@ PanelWindow {
             visible: !Root.Lyrics.available
             text: Root.Lyrics.loading ? "Looking for lyrics…" : "No synced lyrics for this song"
             color: Root.Theme.barMuted
-            font.family: Root.Theme.fontFamily
-            font.pixelSize: 14
+            font.family: Root.Theme.fontUi
+            font.pixelSize: Root.Theme.textMd
         }
     }
 }

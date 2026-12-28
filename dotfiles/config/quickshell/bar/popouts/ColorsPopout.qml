@@ -137,15 +137,15 @@ PanelWindow {
 
             Text {
                 Layout.topMargin: 4
-                text: "󰏘  Bar colours"
-                color: Root.Theme.text; font.family: "FiraCode Nerd Font"
-                font.pixelSize: 13; font.weight: Font.Medium
+                text: "Bar colours"
+                color: Root.Theme.text; font.family: Root.Theme.fontUi
+                font.pixelSize: Root.Theme.textMd; font.weight: Font.Medium
             }
             Text {
                 Layout.fillWidth: true
                 Layout.bottomMargin: 4
                 text: "Saved for " + (Root.Accent.wallpaper.split("/").pop() || "every wallpaper")
-                color: Root.Theme.muted; font.pixelSize: 11
+                color: Root.Theme.muted; font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textSm
                 elide: Text.ElideMiddle
             }
 
@@ -161,7 +161,7 @@ PanelWindow {
                     readonly property bool selected: root.kind === modelData.kind
                     Layout.fillWidth: true
                     implicitHeight: 32
-                    radius: 8
+                    radius: Root.Theme.radiusMd
                     color: selected ? Root.Theme.selected : rowMa.containsMouse ? Root.Theme.hover : "transparent"
                     Behavior on color { ColorAnimation { duration: 150 } }
 
@@ -177,7 +177,7 @@ PanelWindow {
                             Layout.fillWidth: true
                             text: kindRow.modelData.label
                             color: kindRow.selected ? Root.Theme.text : Root.Theme.subtext
-                            font.pixelSize: 12
+                            font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
                         }
                     }
                     MouseArea {
@@ -193,7 +193,7 @@ PanelWindow {
                 id: field
                 Layout.fillWidth: true; Layout.topMargin: 6
                 implicitHeight: 120
-                radius: 8
+                radius: Root.Theme.radiusMd
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: "#ffffff" }
@@ -218,7 +218,7 @@ PanelWindow {
                 id: strip
                 Layout.fillWidth: true; Layout.topMargin: 6; Layout.bottomMargin: 6
                 implicitHeight: 12
-                radius: 6
+                radius: Root.Theme.radiusSm
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0;     color: "#ff0000" }
@@ -242,7 +242,7 @@ PanelWindow {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    implicitHeight: 28; radius: 8
+                    implicitHeight: 28; radius: Root.Theme.radiusMd
                     color: Root.Theme.hover
                     border.width: 1
                     border.color: shake.running ? Root.Theme.critical
@@ -255,7 +255,7 @@ PanelWindow {
                         verticalAlignment: TextInput.AlignVCenter
                         color: Root.Theme.text
                         selectionColor: Root.Theme.selectedBorder
-                        font.family: Root.Theme.fontMono; font.pixelSize: 12
+                        font.family: Root.Theme.fontMono; font.pixelSize: Root.Theme.textMd
                         selectByMouse: true
                         maximumLength: 9
                         text: root.hex
@@ -287,7 +287,7 @@ PanelWindow {
         color: "transparent"
         border.width: 2; border.color: "#ffffff"
         Rectangle {
-            anchors.fill: parent; anchors.margins: -1; radius: 8
+            anchors.fill: parent; anchors.margins: -1; radius: Root.Theme.radiusMd
             color: "transparent"; border.width: 1; border.color: "#80000000"
         }
     }
@@ -310,13 +310,13 @@ PanelWindow {
         id: iconBtn
         property string icon: ""
         signal clicked()
-        implicitWidth: 28; implicitHeight: 28; radius: 8
+        implicitWidth: 28; implicitHeight: 28; radius: Root.Theme.radiusMd
         color: iconMa.pressed ? Root.Theme.hoverStrong : iconMa.containsMouse ? Root.Theme.hover : "transparent"
         Text {
             anchors.centerIn: parent
             text: iconBtn.icon
             color: iconMa.containsMouse ? Root.Theme.text : Root.Theme.subtext
-            font.family: "FiraCode Nerd Font"; font.pixelSize: 14
+            font.family: Root.Theme.fontIcon; font.pixelSize: Root.Theme.iconSize
         }
         MouseArea {
             id: iconMa; anchors.fill: parent; hoverEnabled: true
