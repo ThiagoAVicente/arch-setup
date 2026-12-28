@@ -24,7 +24,9 @@ function parse(config) {
 
 const NAMES = {
     Mod: "Super", Return: "Enter", Escape: "Esc", Left: "←", Right: "→", Up: "↑", Down: "↓",
-    Comma: ",", Period: ".", Minus: "-", Plus: "+", WheelScrollDown: "Wheel down", WheelScrollUp: "Wheel up"
+    Comma: ",", Period: ".", Minus: "-", Plus: "+", WheelScrollDown: "Wheel down", WheelScrollUp: "Wheel up",
+    TouchpadScrollDown: "Two fingers up", TouchpadScrollUp: "Two fingers down",
+    TouchpadScrollLeft: "Two fingers right", TouchpadScrollRight: "Two fingers left"
 }
 function keyName(key) {
     return NAMES[key] || key.replace(/^XF86(Audio|Mon)?/, "").replace(/([a-z])(?=[A-Z])/g, "$1 ")

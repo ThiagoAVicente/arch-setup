@@ -36,14 +36,14 @@ gestures {
 layout {
     gaps 10
     background-color "transparent"
-    center-focused-column "never"
+    center-focused-column "always"
 
     preset-column-widths {
         proportion 0.33333
         proportion 0.5
         proportion 0.66667
     }
-    default-column-width { proportion 0.5; }
+    default-column-width { proportion 0.66667; }
 
     focus-ring {
         off
@@ -115,16 +115,16 @@ window-rule {
 
 window-rule {
     match app-id=r#"^steam_app_"#
+    open-maximized true
     geometry-corner-radius 0
     border {
         off
     }
 }
 
-// Everything opens maximized with gaps. Apps that ask to be maximized
-// themselves (Firefox) would otherwise go edge to edge
+// Apps that ask to be maximized themselves (Firefox) would otherwise go edge
+// to edge instead of opening at the default width
 window-rule {
-    open-maximized true
     open-maximized-to-edges false
 }
 
@@ -258,6 +258,12 @@ binds {
     Mod+Plus  { set-column-width "+10%"; }
     Mod+Shift+Minus { set-window-height "-10%"; }
     Mod+Shift+Plus  { set-window-height "+10%"; }
+    // Super + two fingers resizes; niri's three-finger swipes can't be rebound.
+    // With natural-scroll, fingers up is ScrollDown and fingers right ScrollLeft
+    Mod+TouchpadScrollDown  { set-window-height "+2%"; }
+    Mod+TouchpadScrollUp    { set-window-height "-2%"; }
+    Mod+TouchpadScrollLeft  { set-column-width "+2%"; }
+    Mod+TouchpadScrollRight { set-column-width "-2%"; }
     Mod+Comma hotkey-overlay-title="Stack window left, or unstack"  { consume-or-expel-window-left; }
     Mod+Period hotkey-overlay-title="Stack window right, or unstack" { consume-or-expel-window-right; }
     Mod+X hotkey-overlay-title="Column as tabs" { toggle-column-tabbed-display; }
