@@ -1,6 +1,6 @@
 local mainMod = "SUPER"
 local terminal = "foot"
-local fileManager = "pcmanfm"
+local fileManager = "nautilus --new-window"
 local qs = os.getenv("HOME") .. "/scripts/qs-cmd.sh"
 
 -- Programs

@@ -66,6 +66,7 @@ lxappearance
 ly
 mangohud
 maven
+nautilus
 neovim
 networkmanager
 network-manager-applet
@@ -81,7 +82,6 @@ openssh
 papirus-icon-theme
 passt
 pavucontrol
-pcmanfm
 pipewire-alsa
 pipewire-pulse
 playerctl

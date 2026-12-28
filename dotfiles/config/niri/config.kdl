@@ -112,7 +112,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"^([Ss]potify|pcmanfm|R.float|protonvpn-app|xdg-desktop-portal-gtk|org\.pulseaudio\.pavucontrol|blueman-manager)$"#
+    match app-id=r#"^([Ss]potify|org\.gnome\.Nautilus|R.float|protonvpn-app|xdg-desktop-portal-gtk|org\.pulseaudio\.pavucontrol|blueman-manager)$"#
     open-floating true
     default-column-width { fixed 800; }
     default-window-height { fixed 500; }
@@ -181,7 +181,7 @@ binds {
     Mod+Space hotkey-overlay-title="Quick access" { spawn-sh "~/scripts/qs-cmd.sh quick"; }
     Mod+B hotkey-overlay-title="Toggle bar" { spawn-sh "~/scripts/qs-cmd.sh bar"; }
     Mod+Alt+W hotkey-overlay-title="Wallpapers" { spawn-sh "~/scripts/qs-cmd.sh wallpaper"; }
-    Mod+E hotkey-overlay-title="Files" { spawn "pcmanfm"; }
+    Mod+E hotkey-overlay-title="Files" { spawn "nautilus" "--new-window"; }
     Mod+L hotkey-overlay-title="Lock" { spawn "hyprlock"; }
     Mod+N hotkey-overlay-title="Toggle wallpaper daemon" { spawn-sh "~/scripts/wallpaper-daemon-toggle.sh"; }
     Mod+Tab hotkey-overlay-title="Spotify play/pause" { spawn "playerctl" "-p" "spotify" "play-pause"; }
@@ -197,8 +197,8 @@ binds {
     // Focus and move; left/right continue onto the next monitor
     Mod+Left  { focus-column-or-monitor-left; }
     Mod+Right { focus-column-or-monitor-right; }
-    Mod+Up    { focus-window-up; }
-    Mod+Down  { focus-window-down; }
+    Mod+Up    { focus-window-or-workspace-up; }
+    Mod+Down  { focus-window-or-workspace-down; }
     Mod+Shift+Left  { move-column-left-or-to-monitor-left; }
     Mod+Shift+Right { move-column-right-or-to-monitor-right; }
     Mod+Shift+Up    { move-window-up; }
