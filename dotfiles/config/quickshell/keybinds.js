@@ -37,5 +37,5 @@ function search(binds, query) {
     return binds.filter(b => {
         const text = (b.title + " " + b.keys.join(" ")).toLowerCase()
         return words.every(w => text.includes(w))
-    }).sort((a, b) => keysHit(b) - keysHit(a))
+    }).sort((a, b) => keysHit(b) - keysHit(a) || binds.indexOf(a) - binds.indexOf(b)) // QML's sort isn't stable
 }

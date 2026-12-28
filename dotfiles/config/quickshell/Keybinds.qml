@@ -9,7 +9,7 @@ import "keybinds.js" as Binds
 // Command palette of niri's keybinds, in the middle of the screen: type to
 // search by name or keys, Enter or a click runs it
 Scope {
-    id: palette
+    id: menu
     property bool visible: false
     property int selected: 0
     property var binds: []
@@ -30,12 +30,12 @@ Scope {
     // Read on every opening, as the palette is rebuilt each time
     FileView {
         path: Quickshell.env("HOME") + "/.config/niri/config.kdl"
-        onLoaded: palette.binds = Binds.parse(text())
+        onLoaded: { menu.binds = Binds.parse(text()); console.info("DBG", Binds.search.toString().includes("indexOf"), menu.shown.slice(0,3).map(b => b.title), menu.binds.slice(0,3).map(b => b.title), menu.selected) }
     }
 
     PanelWindow {
         Component.onCompleted: screen = Root.BarLayout.focusedScreen()
-        visible: palette.visible
+        visible: menu.visible
         anchors { top: true; bottom: true; left: true; right: true }
         exclusiveZone: -1
         focusable: true
@@ -59,7 +59,7 @@ Scope {
             }
         }
 
-        MouseArea { anchors.fill: parent; onClicked: palette.visible = false }
+        MouseArea { anchors.fill: parent; onClicked: menu.visible = false }
 
         Rectangle {
             id: card
@@ -89,12 +89,12 @@ Scope {
                     color: Root.Theme.text
                     selectionColor: Root.Theme.ink(0.25)
                     font { pixelSize: 16; family: Root.Theme.fontFamily; weight: Font.Light }
-                    onTextChanged: { palette.selected = 0; list.positionViewAtBeginning() }
-                    Keys.onEscapePressed: palette.visible = false
-                    Keys.onReturnPressed: palette.run(palette.shown[palette.selected])
-                    Keys.onEnterPressed: palette.run(palette.shown[palette.selected])
-                    Keys.onUpPressed: palette.step(-1)
-                    Keys.onDownPressed: palette.step(1)
+                    onTextChanged: { menu.selected = 0; list.positionViewAtBeginning() }
+                    Keys.onEscapePressed: menu.visible = false
+                    Keys.onReturnPressed: menu.run(menu.shown[menu.selected])
+                    Keys.onEnterPressed: menu.run(menu.shown[menu.selected])
+                    Keys.onUpPressed: menu.step(-1)
+                    Keys.onDownPressed: menu.step(1)
                     Text {
                         visible: !search.text
                         text: "Search keybinds..."
@@ -119,14 +119,15 @@ Scope {
                 id: list
                 anchors { top: line.bottom; left: parent.left; right: parent.right; bottom: parent.bottom; margins: 8 }
                 clip: true
-                model: palette.shown
+                model: menu.shown
                 boundsBehavior: Flickable.StopAtBounds
 
                 delegate: Rectangle {
                     id: row
+                    Component.onCompleted: if (index < 2) console.info("DBG row", index, menu, menu.selected, isSelected, color)
                     required property var modelData
                     required property int index
-                    readonly property bool isSelected: index === palette.selected
+                    readonly property bool isSelected: index === menu.selected
                     width: ListView.view.width
                     height: 38
                     radius: 10
@@ -136,8 +137,8 @@ Scope {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onPositionChanged: palette.selected = row.index
-                        onClicked: palette.run(row.modelData)
+                        onPositionChanged: menu.selected = row.index
+                        onClicked: menu.run(row.modelData)
                     }
                     Text {
                         anchors { left: parent.left; right: caps.left; leftMargin: 14; rightMargin: 12; verticalCenter: parent.verticalCenter }
@@ -174,7 +175,7 @@ Scope {
             }
             Text {
                 anchors.centerIn: list
-                visible: palette.shown.length === 0
+                visible: menu.shown.length === 0
                 text: "No keybind for \"" + search.text + "\""
                 textFormat: Text.PlainText
                 color: Root.Theme.muted

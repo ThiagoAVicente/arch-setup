@@ -419,7 +419,6 @@ Scope {
                             }
                         }
 
-                        DrawerButton { Layout.alignment: Qt.AlignCenter; icon: "\u{f003b}"; opens: "launcher" }
                         ClockCalendarWidget {
                             Layout.alignment: Qt.AlignCenter
                             vertical: perScreen.vertical
@@ -475,6 +474,7 @@ Scope {
                             popoutOpen: barScope.openPopout === "colors" && barScope.popoutScreen === perScreen.modelData
                             onTogglePopout: barScope.togglePopout("colors", perScreen.modelData)
                         }
+                        DrawerButton { Layout.alignment: Qt.AlignCenter; icon: "\u{f0349}"; opens: "launcher" }
                         DrawerButton { Layout.alignment: Qt.AlignCenter; icon: "\u{f0625}"; opens: "keys" }
                         NotificationsToggle { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         DisplaysWidget {
