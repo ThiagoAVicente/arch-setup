@@ -34,14 +34,14 @@ Item {
             id: timeText
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 4
-            font.family: Root.Theme.fontFamily
-            font.pixelSize: 15
+            font.family: Root.Theme.fontUi
+            font.features: Root.Theme.tabular
+            font.pixelSize: Root.Theme.textMd
             font.weight: Font.DemiBold
             color: Root.Theme.barText
-            textFormat: Text.StyledText
 
             property string _fmt: Qt.formatTime(root._time, "HH:mm")
-            text: _fmt.slice(0, 2) + "<font color=\"#8f8f96\">:</font>" + _fmt.slice(3)
+            text: _fmt
 
             on_FmtChanged: minuteFlip.restart()
 
@@ -61,10 +61,11 @@ Item {
         // ── Date ─────────────────────────────────────────────────────────
         Text {
             Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: 18
-            text: Qt.formatDate(root._time, "dd/MM")
-            font.family: Root.Theme.fontFamily
-            font.pixelSize: 13
+            Layout.leftMargin: 10
+            text: Qt.formatDate(root._time, "ddd d MMM")
+            font.family: Root.Theme.fontUi
+            font.features: Root.Theme.tabular
+            font.pixelSize: Root.Theme.textMd
             color: Root.Theme.barSubtext
         }
     }
@@ -80,8 +81,9 @@ Item {
             id: vHour
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatTime(root._time, "HH")
-            font.family: Root.Theme.fontFamily
-            font.pixelSize: 15
+            font.family: Root.Theme.fontUi
+            font.features: Root.Theme.tabular
+            font.pixelSize: Root.Theme.textMd
             font.weight: Font.DemiBold
             color: Root.Theme.barText
         }
@@ -90,8 +92,9 @@ Item {
             id: vMinute
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatTime(root._time, "mm")
-            font.family: Root.Theme.fontFamily
-            font.pixelSize: 15
+            font.family: Root.Theme.fontUi
+            font.features: Root.Theme.tabular
+            font.pixelSize: Root.Theme.textMd
             font.weight: Font.DemiBold
             color: Root.Theme.barText
         }
@@ -100,13 +103,14 @@ Item {
 
         // Date: day over month, same muted style as the horizontal one
         Repeater {
-            model: ["dd", "MM"]
+            model: ["ddd", "d", "MMM"]
             Text {
                 required property string modelData
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatDate(root._time, modelData)
-                font.family: Root.Theme.fontFamily
-                font.pixelSize: 12
+                font.family: Root.Theme.fontUi
+                font.features: Root.Theme.tabular
+                font.pixelSize: Root.Theme.textMd
                 color: Root.Theme.barSubtext
             }
         }

@@ -49,13 +49,25 @@ ShellRoot {
             morphW = swap ? Math.round(out.surface.revealW) : 0
             morphH = swap ? Math.round(out.surface.revealH) : 0
             handoffModal = swap ? activeModal : ""
+            if (bar.openPopout !== "lyrics") bar.openPopout = ""
             activeModal = name
             return
         }
+        closeModal()
+    }
+    function closeModal() {
         // Let drawers play their exit animation
-        const item = drawerLoader(name)?.item
+        const item = drawerLoader(activeModal)?.item
         if (item && item.close) item.close()
         else activeModal = ""
+    }
+    // One thing open at a time: a bar popout closes the drawer or menu, and
+    // the other way round above. The lyrics stay up next to either
+    Connections {
+        target: bar
+        function onOpenPopoutChanged() {
+            if (bar.openPopout && bar.openPopout !== "lyrics") shell.closeModal()
+        }
     }
     function seedMorph(item) {
         if (item.surface) {

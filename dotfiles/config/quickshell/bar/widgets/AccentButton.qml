@@ -24,9 +24,9 @@ Item {
         anchors.centerIn: parent
         text: "󰏘"
         color: accentButton.popoutOpen ? Root.Theme.barInverse
-            : abMa.containsMouse ? Root.Accent.color : Root.Theme.barMuted
-        font.pixelSize: 14
-        font.family: Root.Theme.fontFamily
+            : abMa.containsMouse ? Root.Accent.color : Root.Theme.barSubtext
+        font.pixelSize: Root.Theme.iconSize
+        font.family: Root.Theme.fontIcon
         Behavior on color { ColorAnimation { duration: 130 } }
     }
 

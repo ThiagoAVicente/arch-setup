@@ -33,7 +33,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.showing ? "󰍹" : "󰶐" // nf-md-monitor, monitor_off
             color: root.showing ? Root.Theme.critical : Root.Theme.barMuted
-            font { pixelSize: 14; family: Root.Theme.fontFamily }
+            font { pixelSize: Root.Theme.iconSize; family: Root.Theme.fontIcon }
         }
         Text {
             visible: !root.vertical
@@ -43,7 +43,7 @@ Item {
             textFormat: Text.PlainText
             elide: Text.ElideRight
             color: root.showing ? Root.Theme.barText : Root.Theme.barMuted
-            font { pixelSize: 12; family: Root.Theme.fontFamily }
+            font { pixelSize: Root.Theme.textMd; family: Root.Theme.fontUi }
         }
     }
 }

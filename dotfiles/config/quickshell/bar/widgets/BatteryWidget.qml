@@ -33,7 +33,7 @@ Item {
     visible: percentage > 0 || charging
 
     // Horizontal: wide pill around icon + number; Vertical: narrower taller pill
-    implicitWidth: vertical ? 30 : hRow.implicitWidth + 18
+    implicitWidth: vertical ? 30 : hRow.implicitWidth + 14
     implicitHeight: vertical ? vCol.implicitHeight + 10 : 24
 
     Rectangle {
@@ -48,7 +48,7 @@ Item {
         id: hRow
         visible: !root.vertical
         anchors.centerIn: parent
-        spacing: 5
+        spacing: 6
 
         Text {
             text: Root.IconMaps.batteryIcon(root.percentage, root.charging)
@@ -58,8 +58,8 @@ Item {
                 if (root.percentage <= 20) return Root.Theme.alert
                 return batMa.containsMouse ? Root.Theme.barAccent : Root.Theme.barSubtext
             }
-            font.family: Root.Theme.fontFamily
-            font.pixelSize: 14
+            font.family: Root.Theme.fontIcon
+            font.pixelSize: Root.Theme.iconSize
             Behavior on color { ColorAnimation { duration: 300 } }
         }
 
@@ -67,8 +67,9 @@ Item {
             text: root.percentage
             color: root.percentage <= 20 && !root.charging ? Root.Theme.critical
                 : batMa.containsMouse ? Root.Theme.barSubtext : Root.Theme.barMuted
-            font.family: Root.Theme.fontMono
-            font.pixelSize: 12
+            font.family: Root.Theme.fontUi
+            font.features: Root.Theme.tabular
+            font.pixelSize: Root.Theme.textMd
             Behavior on color { ColorAnimation { duration: 300 } }
         }
     }
@@ -89,8 +90,8 @@ Item {
                 if (root.percentage <= 20) return Root.Theme.alert
                 return batMa.containsMouse ? Root.Theme.barAccent : Root.Theme.barSubtext
             }
-            font.family: Root.Theme.fontFamily
-            font.pixelSize: 14
+            font.family: Root.Theme.fontIcon
+            font.pixelSize: Root.Theme.iconSize
             Behavior on color { ColorAnimation { duration: 300 } }
         }
 
@@ -99,8 +100,9 @@ Item {
             text: root.percentage
             color: root.percentage <= 20 && !root.charging ? Root.Theme.critical
                 : batMa.containsMouse ? Root.Theme.barSubtext : Root.Theme.barMuted
-            font.family: Root.Theme.fontMono
-            font.pixelSize: 10
+            font.family: Root.Theme.fontUi
+            font.features: Root.Theme.tabular
+            font.pixelSize: Root.Theme.textSm
             Behavior on color { ColorAnimation { duration: 300 } }
         }
     }

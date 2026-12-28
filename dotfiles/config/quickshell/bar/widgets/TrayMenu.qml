@@ -149,7 +149,7 @@ PopupWindow {
                 text: row.checked ? "󰄬" : ""
                 Layout.preferredWidth: 12
                 color: Root.Theme.text
-                font.family: Root.Theme.fontFamily; font.pixelSize: 12
+                font.family: Root.Theme.fontIcon; font.pixelSize: Root.Theme.iconSize
                 renderType: Text.NativeRendering
             }
             IconImage {
@@ -161,7 +161,7 @@ PopupWindow {
                 visible: row.glyph !== ""
                 text: row.glyph
                 color: Root.Theme.subtext
-                font.family: Root.Theme.fontFamily; font.pixelSize: 12
+                font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
                 renderType: Text.NativeRendering
             }
             Text {
@@ -169,14 +169,14 @@ PopupWindow {
                 text: row.label
                 elide: Text.ElideRight
                 color: Root.Theme.text
-                font.family: Root.Theme.fontFamily; font.pixelSize: 12
+                font.family: Root.Theme.fontUi; font.pixelSize: Root.Theme.textMd
                 renderType: Text.NativeRendering
             }
             Text {
                 visible: row.hasChildren
                 text: "󰅂"
                 color: Root.Theme.muted
-                font.family: Root.Theme.fontFamily; font.pixelSize: 12
+                font.family: Root.Theme.fontIcon; font.pixelSize: Root.Theme.iconSize
                 renderType: Text.NativeRendering
             }
         }

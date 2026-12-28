@@ -1,10 +1,7 @@
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
 import "." as Root
 
 Scope {
@@ -12,13 +9,10 @@ Scope {
     property bool visible: false
     property int selectedIndex: 0
 
-    readonly property color cBg:      Root.Theme.bg
-    readonly property color cMantle:  Root.Theme.mantle
-    readonly property color cAccent:  Root.Theme.accent
-    readonly property color cText:    Root.Theme.text
-    readonly property color cSubtext: Root.Theme.subtext
-    readonly property color cMuted:   Root.Theme.muted
-    readonly property color cBorder:  Root.Theme.border
+    // Height follows the results, up to eight of them
+    readonly property int searchH: 52
+    readonly property int rowH: 48
+    readonly property int fullH: searchH + 17 + rowH * Math.max(1, Math.min(8, filteredApps.length))
 
     function toggle() {
         visible = !visible
@@ -66,6 +60,10 @@ Scope {
         searchQuery = query
         selectedIndex = 0
     }
+    function select(index) {
+        selectedIndex = Math.max(0, Math.min(filteredApps.length - 1, index))
+        appList.positionViewAtIndex(selectedIndex, ListView.Contain)
+    }
 
     // Reverse of the open wave: content out, surface drains back into the bar
     // Drawer surface, read by shell.qml to morph into the next drawer
@@ -78,7 +76,8 @@ Scope {
     }
 
     function launchApp(app) {
-        if (app && app.entry) app.entry.execute()
+        if (!app) return
+        if (app.entry) app.entry.execute()
         visible = false
     }
 
@@ -119,7 +118,7 @@ Scope {
         Root.LiquidSurface {
             id: goo
             fullW: 580
-            fullH: 520
+            fullH: launcher.fullH
             onClosed: launcher.visible = false
         }
 
@@ -136,294 +135,122 @@ Scope {
 
             MouseArea { anchors.fill: parent; onClicked: {} }
 
-            // ── Header ─────────────────────────────────────────────────────
-            Item {
-                id: header
-                anchors { top: parent.top; left: parent.left; right: parent.right }
-                height: 44
+            RowLayout {
+                id: searchRow
+                anchors { top: parent.top; left: parent.left; right: parent.right; leftMargin: 20; rightMargin: 20 }
+                height: launcher.searchH
+                spacing: 12
 
-                RowLayout {
-                    anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
-                    spacing: 10
-
-                    Text {
-                        text: "\u{f0349}"
-                        font.pixelSize: 13
-                        font.family: "FiraCode Nerd Font"
-                        color: launcher.cSubtext
-                    }
-
-                    Text {
-                        text: "APPLICATIONS"
-                        font.pixelSize: 10
-                        font.family: "FiraCode Nerd Font"
-                        font.letterSpacing: 2
-                        color: launcher.cMuted
-                        Layout.fillWidth: true
-                    }
-
-                    Text {
-                        visible: launcher.filteredApps.length > 0
-                        text: launcher.filteredApps.length + (searchField.text ? "" : "+")
-                        font.pixelSize: 11
-                        font.family: "FiraCode Nerd Font"
-                        color: launcher.cMuted
-                    }
+                Text {
+                    text: "\u{f0349}"
+                    color: Root.Theme.muted
+                    font { pixelSize: Root.Theme.iconSize; family: Root.Theme.fontIcon }
                 }
-
-                Rectangle {
-                    anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
-                    height: 1
-                    color: Root.Theme.ink(0.06)
-                }
-            }
-
-            // ── Search area ────────────────────────────────────────────────
-            Item {
-                id: searchArea
-                anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
-                height: 60
-
-                Rectangle {
-                    anchors { top: parent.top; left: parent.left; right: parent.right }
-                    height: 1
-                    color: searchField.activeFocus ? Root.Theme.focusRing : Root.Theme.ink(0.06)
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                }
-
-                Item {
-                    anchors.fill: parent
-
-                    RowLayout {
-                        anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
-                        spacing: 12
-
-                        Text {
-                            text: "\u{f002}"
-                            color: searchField.text ? launcher.cAccent : launcher.cMuted
-                            font.pixelSize: 15
-                            font.family: "FiraCode Nerd Font"
-                            Behavior on color { ColorAnimation { duration: 150 } }
-                        }
-
-                        TextInput {
-                            id: searchField
-                            Layout.fillWidth: true
-                            color: launcher.cText
-                            font.pixelSize: 15
-                            font.family: "FiraCode Nerd Font"
-                            font.weight: Font.Light
-                            clip: true
-                            focus: true
-                            selectionColor: Root.Theme.ink(0.25)
-
-                            onTextChanged: launcher.filterApps(text)
-                            Component.onCompleted: forceActiveFocus()
-
-                            Keys.onEscapePressed: launcher.close()
-                            Keys.onReturnPressed: {
-                                if (launcher.filteredApps.length > 0)
-                                    launcher.launchApp(launcher.filteredApps[launcher.selectedIndex])
-                            }
-                            Keys.onDownPressed: {
-                                if (launcher.selectedIndex > 0)
-                                    launcher.selectedIndex--
-                                appList.positionViewAtIndex(launcher.selectedIndex, ListView.Contain)
-                            }
-                            Keys.onUpPressed: {
-                                if (launcher.selectedIndex < launcher.filteredApps.length - 1)
-                                    launcher.selectedIndex++
-                                appList.positionViewAtIndex(launcher.selectedIndex, ListView.Contain)
-                            }
-                            Keys.onTabPressed: {
-                                launcher.selectedIndex =
-                                    (launcher.selectedIndex + 1) % Math.max(1, launcher.filteredApps.length)
-                                appList.positionViewAtIndex(launcher.selectedIndex, ListView.Contain)
-                            }
-
-                            Text {
-                                anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                text: "Search applications..."
-                                color: launcher.cMuted
-                                font.pixelSize: 15
-                                font.family: "FiraCode Nerd Font"
-                                font.weight: Font.Light
-                                visible: !searchField.text
-                            }
-                        }
-
-                        Text {
-                            visible: launcher.filteredApps.length > 0
-                            text: "↵"
-                            font.pixelSize: 12
-                            font.family: "FiraCode Nerd Font"
-                            color: launcher.cMuted
-                        }
-                    }
-                }
-            }
-
-            // ── App list ───────────────────────────────────────────────────
-            Item {
-                id: listArea
-                anchors {
-                    top: header.bottom
-                    left: parent.left
-                    right: parent.right
-                    bottom: searchArea.top
-                }
-
-                Column {
-                    anchors.centerIn: parent
-                    spacing: 12
-                    visible: launcher.filteredApps.length === 0 && searchField.text
-
-                    Text {
-                        text: "\u{f059d}"
-                        font.pixelSize: 36
-                        font.family: "FiraCode Nerd Font"
-                        color: launcher.cMuted
-                        anchors.horizontalCenter: parent.horizontalCenter
-                    }
-                    Text {
-                        text: "No results for \"" + searchField.text + "\""
-                        font.pixelSize: 12
-                        font.family: "FiraCode Nerd Font"
-                        color: launcher.cMuted
-                        anchors.horizontalCenter: parent.horizontalCenter
-                    }
-                }
-
-                ListView {
-                    id: appList
-                    anchors { fill: parent; topMargin: 4; bottomMargin: 4 }
+                TextInput {
+                    id: searchField
+                    Layout.fillWidth: true
                     clip: true
-                    spacing: 0
-                    model: launcher.filteredApps
-                    verticalLayoutDirection: ListView.BottomToTop
-                    boundsBehavior: Flickable.StopAtBounds
-                    cacheBuffer: 0
-reuseItems: true
+                    focus: true
+                    color: Root.Theme.text
+                    selectionColor: Root.Theme.ink(0.25)
+                    font { pixelSize: Root.Theme.textLg; family: Root.Theme.fontUi }
 
-                    ScrollBar.vertical: ScrollBar {
-                        policy: ScrollBar.AsNeeded
-                        width: 2
-                        anchors.right: parent.right
-                        anchors.rightMargin: 3
-                        opacity: appList.moving ? 1.0 : 0.0
-                        contentItem: Rectangle { radius: 1; color: Root.Theme.ink(0.18) }
-                        background: Item {}
+                    onTextChanged: { launcher.filterApps(text); appList.positionViewAtBeginning() }
+                    Component.onCompleted: forceActiveFocus()
+
+                    Keys.onEscapePressed: launcher.close()
+                    Keys.onReturnPressed: launcher.launchApp(launcher.filteredApps[launcher.selectedIndex])
+                    Keys.onEnterPressed: launcher.launchApp(launcher.filteredApps[launcher.selectedIndex])
+                    Keys.onUpPressed: launcher.select(launcher.selectedIndex - 1)
+                    Keys.onDownPressed: launcher.select(launcher.selectedIndex + 1)
+                    Keys.onTabPressed: launcher.select((launcher.selectedIndex + 1) % Math.max(1, launcher.filteredApps.length))
+
+                    Text {
+                        visible: !searchField.text
+                        text: "Search apps"
+                        color: Root.Theme.muted
+                        font: searchField.font
                     }
+                }
+            }
+            Rectangle {
+                id: line
+                anchors { top: searchRow.bottom; left: parent.left; right: parent.right }
+                height: 1
+                color: Root.Theme.ink(0.06)
+            }
 
-                    delegate: Item {
-                        id: delegateRoot
-                        required property var modelData
-                        required property int index
-                        width: ListView.view.width
-                        height: 52
+            ListView {
+                id: appList
+                anchors { top: line.bottom; left: parent.left; right: parent.right; bottom: parent.bottom; margins: 8 }
+                clip: true
+                model: launcher.filteredApps
+                boundsBehavior: Flickable.StopAtBounds
+                cacheBuffer: 0
+                reuseItems: true
 
-                        readonly property bool isSelected: index === launcher.selectedIndex
+                delegate: Rectangle {
+                    id: row
+                    required property var modelData
+                    required property int index
+                    readonly property bool isSelected: index === launcher.selectedIndex
+                    width: ListView.view.width
+                    height: launcher.rowH
+                    radius: Root.Theme.radiusMd
+                    color: isSelected ? Root.Theme.ink(0.08) : "transparent"
 
-                        // Selection background
-                        Rectangle {
-                            anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-                            radius: 10
-                            color: delegateRoot.isSelected
-                                ? Root.Theme.ink(0.07)
-                                : "transparent"
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        // Moved, not entered: a list sliding under a still pointer keeps its selection
+                        onPositionChanged: launcher.selectedIndex = row.index
+                        onClicked: launcher.launchApp(row.modelData)
+                    }
+                    Image {
+                        id: icon
+                        anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                        width: 28; height: 28
+                        sourceSize: Qt.size(56, 56)
+                        source: row.modelData.iconPath || ""
+                        fillMode: Image.PreserveAspectFit
+                        asynchronous: true
+                    }
+                    Text {
+                        visible: icon.status !== Image.Ready && icon.status !== Image.Loading
+                        anchors.centerIn: icon
+                        text: "\u{f08c6}"
+                        color: Root.Theme.muted
+                        font { pixelSize: Root.Theme.textXl; family: Root.Theme.fontIcon }
+                    }
+                    Column {
+                        anchors { left: icon.right; right: parent.right; leftMargin: 14; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                        spacing: 2
+                        Text {
+                            width: parent.width
+                            text: row.modelData.name
+                            elide: Text.ElideRight
+                            color: Root.Theme.text
+                            font { pixelSize: Root.Theme.textMd; family: Root.Theme.fontUi; weight: Font.Medium }
                         }
-
-                        // Left accent bar
-                        Rectangle {
-                            anchors {
-                                left: parent.left
-                                leftMargin: 8
-                                verticalCenter: parent.verticalCenter
-                            }
-                            width: 2
-                            height: 20
-                            radius: 2
-                            color: Root.Theme.bright
-                            visible: delegateRoot.isSelected
-                        }
-
-                        RowLayout {
-                            anchors { fill: parent; leftMargin: 20; rightMargin: 16 }
-                            spacing: 12
-
-                            // Rounded-square icon
-                            Rectangle {
-                                Layout.preferredWidth: 36
-                                Layout.preferredHeight: 36
-                                radius: 9
-                                color: delegateRoot.isSelected
-                                    ? Root.Theme.ink(0.08)
-                                    : Root.Theme.ink(0.04)
-
-                                Image {
-                                    id: ico
-                                    source: modelData.iconPath || ""
-                                    anchors.centerIn: parent
-                                    width: 24; height: 24
-                                    sourceSize.width: 48
-                                    sourceSize.height: 48
-                                    fillMode: Image.PreserveAspectFit
-                                    visible: status === Image.Ready
-                                    asynchronous: true
-                                    cache: true
-                                    smooth: true
-                                }
-
-                                Text {
-                                    text: "\u{f259}"
-                                    font.pixelSize: 15
-                                    font.family: "FiraCode Nerd Font"
-                                    color: launcher.cMuted
-                                    anchors.centerIn: parent
-                                    visible: !ico.visible
-                                }
-                            }
-
-                            // Name + description
-                            Column {
-                                Layout.fillWidth: true
-                                spacing: 3
-
-                                Text {
-                                    text: modelData.name
-                                    color: delegateRoot.isSelected ? Root.Theme.bright : launcher.cText
-                                    font.pixelSize: 13
-                                    font.family: "FiraCode Nerd Font"
-                                    font.weight: delegateRoot.isSelected === true ? Font.DemiBold : Font.Normal
-                                    font.letterSpacing: 0.2
-                                    width: parent.width
-                                    elide: Text.ElideRight
-                                }
-
-                                Text {
-                                    text: modelData.comment || ""
-                                    color: delegateRoot.isSelected ? launcher.cSubtext : launcher.cMuted
-                                    font.pixelSize: 11
-                                    font.family: "FiraCode Nerd Font"
-                                    width: parent.width
-                                    elide: Text.ElideRight
-                                    visible: text !== ""
-                                }
-                            }
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onEntered: launcher.selectedIndex = index
-                            onClicked: launcher.launchApp(modelData)
+                        Text {
+                            width: parent.width
+                            visible: text !== ""
+                            text: row.modelData.comment
+                            elide: Text.ElideRight
+                            color: Root.Theme.muted
+                            font { pixelSize: Root.Theme.textSm; family: Root.Theme.fontUi }
                         }
                     }
                 }
+            }
+            Text {
+                anchors.centerIn: appList
+                visible: launcher.filteredApps.length === 0
+                text: "No apps found"
+                color: Root.Theme.muted
+                font { pixelSize: Root.Theme.textMd; family: Root.Theme.fontUi }
             }
         }
-
     }
 }

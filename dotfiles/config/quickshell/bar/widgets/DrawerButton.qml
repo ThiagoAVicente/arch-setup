@@ -19,8 +19,8 @@ Item {
     Text {
         anchors.centerIn: parent
         text: button.icon
-        color: area.containsMouse ? Root.Theme.barAccent : Root.Theme.barMuted
-        font { pixelSize: 14; family: Root.Theme.fontFamily }
+        color: area.containsMouse ? Root.Theme.barAccent : Root.Theme.barSubtext
+        font { pixelSize: Root.Theme.iconSize; family: Root.Theme.fontIcon }
         Behavior on color { ColorAnimation { duration: 130 } }
     }
     MouseArea {

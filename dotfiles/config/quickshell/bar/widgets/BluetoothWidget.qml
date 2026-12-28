@@ -10,7 +10,7 @@ Item {
     property bool popoutOpen: false
     signal togglePopout()
 
-    implicitWidth: 30
+    implicitWidth: 24
     implicitHeight: 24
 
     function getBluetoothIcon() {
@@ -42,8 +42,8 @@ Item {
         anchors.centerIn: parent
         text: getBluetoothIcon()
         color: getBluetoothColor()
-        font.family: Root.Theme.fontFamily
-        font.pixelSize: 14
+        font.family: Root.Theme.fontIcon
+        font.pixelSize: Root.Theme.iconSize
         Behavior on color { ColorAnimation { duration: 150 } }
 
         SequentialAnimation on opacity {

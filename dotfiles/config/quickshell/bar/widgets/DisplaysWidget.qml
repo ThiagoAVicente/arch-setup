@@ -27,8 +27,8 @@ Item {
         text: "󰍺"
         color: root.popoutOpen ? Root.Theme.barInverse
             : dispMa.containsMouse ? Root.Theme.barAccent : Root.Theme.barSubtext
-        font.pixelSize: 14
-        font.family: Root.Theme.fontFamily
+        font.pixelSize: Root.Theme.iconSize
+        font.family: Root.Theme.fontIcon
         Behavior on color { ColorAnimation { duration: 130 } }
     }
 

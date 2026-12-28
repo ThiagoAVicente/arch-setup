@@ -72,8 +72,8 @@ Item {
             x: root.pad
             width: pill.width - 2 * root.pad
             anchors.verticalCenter: parent.verticalCenter
-            font.family: Root.Theme.fontFamily
-            font.pixelSize: 14
+            font.family: Root.Theme.fontUi
+            font.pixelSize: Root.Theme.textMd
             font.weight: Font.Medium
             color: Root.Theme.barInverse
             textFormat: Text.StyledText

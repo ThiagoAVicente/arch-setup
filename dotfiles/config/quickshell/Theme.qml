@@ -71,6 +71,17 @@ QtObject {
     // Typography
     readonly property string fontFamily: "FiraCode Nerd Font"
     readonly property string fontMono:   "FiraCode Nerd Font Mono"
+    // Text, and the Material icons in the Nerd Font. fontFamily and fontMono
+    // are what the panels not yet moved to these still use
+    readonly property string fontUi:     "Adwaita Sans"
+    readonly property string fontIcon:   "FiraCode Nerd Font"
+    readonly property int textSm: 11
+    readonly property int textMd: 13
+    readonly property int textLg: 15
+    readonly property int textXl: 20
+    readonly property int iconSize: 15
+    // Digits of one width, so clocks and percentages don't jitter
+    readonly property var tabular: ({ "tnum": 1 })
 
     // Geometry
     readonly property int radiusSm: 6

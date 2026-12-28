@@ -30,7 +30,7 @@ Scope {
     // Read on every opening, as the palette is rebuilt each time
     FileView {
         path: Quickshell.env("HOME") + "/.config/niri/config.kdl"
-        onLoaded: { menu.binds = Binds.parse(text()); console.info("DBG", Binds.search.toString().includes("indexOf"), menu.shown.slice(0,3).map(b => b.title), menu.binds.slice(0,3).map(b => b.title), menu.selected) }
+        onLoaded: menu.binds = Binds.parse(text())
     }
 
     PanelWindow {
@@ -124,7 +124,6 @@ Scope {
 
                 delegate: Rectangle {
                     id: row
-                    Component.onCompleted: if (index < 2) console.info("DBG row", index, menu, menu.selected, isSelected, color)
                     required property var modelData
                     required property int index
                     readonly property bool isSelected: index === menu.selected

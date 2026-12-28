@@ -106,8 +106,8 @@ Grid {
                 Text {
                     anchors.centerIn: parent
                     text: slot.workspace?.idx ?? ""
-                    font.family: Root.Theme.fontMono
-                    font.pixelSize: 10
+                    font.family: Root.Theme.fontUi
+                    font.pixelSize: Root.Theme.textSm
                     font.weight: Font.Bold
                     color: slot.isHere ? Root.Theme.barInverse
                         : slot.hasWindows ? Root.Theme.barText : Root.Theme.barMuted

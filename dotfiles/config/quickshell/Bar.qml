@@ -443,15 +443,14 @@ Scope {
                         flow: perScreen.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
                         rows: perScreen.vertical ? -1 : 1
                         columns: perScreen.vertical ? 1 : -1
-                        rowSpacing: 2
-                        columnSpacing: 2
+                        rowSpacing: 4
+                        columnSpacing: 4
 
                         CameraWidget { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         CastWidget { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         RecordingWidget { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         SystemTrayWidget { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         Item { Layout.preferredWidth: perScreen.vertical ? 1 : 10; Layout.preferredHeight: perScreen.vertical ? 10 : 1 }
-                        CpuWidget { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         BatteryWidget { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         VolumeWidget { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         Item { Layout.preferredWidth: perScreen.vertical ? 1 : 10; Layout.preferredHeight: perScreen.vertical ? 10 : 1 }
@@ -633,7 +632,7 @@ Scope {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: Qt.formatTime(dialClock.date, "HH:mm")
                                 color: Root.Theme.barText
-                                font.family: Root.Theme.fontFamily
+                                font.family: Root.Theme.fontUi
                                 font.pixelSize: 40
                                 font.weight: Font.DemiBold
                             }
@@ -641,7 +640,7 @@ Scope {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: Qt.formatDate(dialClock.date, "ddd, dd MMM")
                                 color: Root.Theme.barMuted
-                                font.family: Root.Theme.fontFamily
+                                font.family: Root.Theme.fontUi
                                 font.pixelSize: 13
                             }
                             NowPlayingWidget {

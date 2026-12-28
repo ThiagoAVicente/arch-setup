@@ -12,7 +12,7 @@ Item {
     signal togglePopout()
 
     // Vertical: icon-only pill at fixed 30px; Horizontal: sized to content
-    implicitWidth: root.vertical ? 30 : row.implicitWidth + 18
+    implicitWidth: root.vertical ? 30 : row.implicitWidth + 14
     implicitHeight: 24
 
     // Background pill
@@ -26,15 +26,15 @@ Item {
     Row {
         id: row
         anchors.centerIn: parent
-        spacing: 5
+        spacing: 6
 
         Text {
             id: wifiIcon
             text: "󰤭"
             color: root.popoutOpen ? Root.Theme.barInverse
                 : hovMa.containsMouse ? Root.Theme.barAccent : Root.Theme.barSubtext
-            font.family: Root.Theme.fontFamily
-            font.pixelSize: 14
+            font.family: Root.Theme.fontIcon
+            font.pixelSize: Root.Theme.iconSize
             anchors.verticalCenter: parent.verticalCenter
 
             Behavior on color { ColorAnimation { duration: 150 } }
@@ -57,8 +57,8 @@ Item {
             text: ""
             color: root.popoutOpen ? Root.Theme.barInverse
                 : hovMa.containsMouse ? Root.Theme.barSubtext : Root.Theme.barMuted
-            font.family: Root.Theme.fontMono
-            font.pixelSize: 12
+            font.family: Root.Theme.fontUi
+            font.pixelSize: Root.Theme.textMd
             elide: Text.ElideRight
             maximumLineCount: 1
             anchors.verticalCenter: parent.verticalCenter

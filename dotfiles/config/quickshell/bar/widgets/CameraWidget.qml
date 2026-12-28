@@ -22,8 +22,8 @@ Item {
         anchors.centerIn: parent
         text: "󰖠" // nf-md-webcam
         color: Root.Theme.critical
-        font.pixelSize: 14
-        font.family: Root.Theme.fontFamily
+        font.pixelSize: Root.Theme.iconSize
+        font.family: Root.Theme.fontIcon
     }
 
     // fuser exits 0 when some process holds a video device open

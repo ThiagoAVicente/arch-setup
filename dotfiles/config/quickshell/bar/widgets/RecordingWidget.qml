@@ -45,8 +45,9 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.time
             color: Root.Theme.barText
-            font.family: Root.Theme.fontMono
-            font.pixelSize: 12
+            font.family: Root.Theme.fontUi
+            font.features: Root.Theme.tabular
+            font.pixelSize: Root.Theme.textMd
         }
     }
 
@@ -60,8 +61,9 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.time
             color: Root.Theme.barText
-            font.family: Root.Theme.fontMono
-            font.pixelSize: 9
+            font.family: Root.Theme.fontUi
+            font.features: Root.Theme.tabular
+            font.pixelSize: Root.Theme.textSm
         }
     }
 

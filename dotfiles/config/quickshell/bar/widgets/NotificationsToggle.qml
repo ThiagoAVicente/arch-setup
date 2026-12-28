@@ -27,9 +27,9 @@ Item {
         anchors.centerIn: parent
         text: Root.State.notificationsMuted ? "󰂛" : "󰂚"
         color: Root.State.notificationsMuted ? Root.Theme.critical
-            : ntMa.containsMouse ? Root.Theme.barAccent : Root.Theme.barMuted
-        font.pixelSize: 14
-        font.family: Root.Theme.fontFamily
+            : ntMa.containsMouse ? Root.Theme.barAccent : Root.Theme.barSubtext
+        font.pixelSize: Root.Theme.iconSize
+        font.family: Root.Theme.fontIcon
         Behavior on color { ColorAnimation { duration: 130 } }
     }
 
