@@ -1,0 +1,65 @@
+// Big pixels sharpening into the window. Picked with ~/scripts/niri-anim.sh
+animations {
+    window-open {
+        duration-ms 260
+        curve "ease-out-quad"
+        custom-shader r"
+            float hash(vec2 p) {
+                return fract(sin(dot(p, vec2(127.1, 311.7)) + niri_random_seed * 43.0) * 43758.5453);
+            }
+            float noise(vec2 p) {
+                vec2 i = floor(p);
+                vec2 f = fract(p);
+                f = f * f * (3.0 - 2.0 * f);
+                return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                           mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+            }
+            // The window at g (0..1 across it), nothing outside
+            vec4 at(vec2 g) {
+                if (g.x < 0.0 || g.x > 1.0 || g.y < 0.0 || g.y > 1.0) return vec4(0.0);
+                return texture2D(niri_tex, (niri_geo_to_tex * vec3(g, 1.0)).st);
+            }
+            // g: place in the window, size: its px, shown: 0 gone, 1 whole
+            vec4 effect(vec2 g, vec2 size, float shown) {
+                float cell = mix(90.0, 1.0, smoothstep(0.0, 0.9, shown));
+                vec2 id = floor(g * size / cell);
+                vec4 color = cell > 1.5 ? at(clamp((id + 0.5) * cell / size, 0.0, 1.0)) * step(0.0001, at(g).a) : at(g);
+                return color * smoothstep(0.0, 0.25, shown * 1.25 - hash(id) * (1.0 - shown));
+            }
+            vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+                return effect(coords_geo.xy, size_geo.xy, niri_clamped_progress);
+            }
+        "
+    }
+    window-close {
+        duration-ms 200
+        curve "linear"
+        custom-shader r"
+            float hash(vec2 p) {
+                return fract(sin(dot(p, vec2(127.1, 311.7)) + niri_random_seed * 43.0) * 43758.5453);
+            }
+            float noise(vec2 p) {
+                vec2 i = floor(p);
+                vec2 f = fract(p);
+                f = f * f * (3.0 - 2.0 * f);
+                return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                           mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+            }
+            // The window at g (0..1 across it), nothing outside
+            vec4 at(vec2 g) {
+                if (g.x < 0.0 || g.x > 1.0 || g.y < 0.0 || g.y > 1.0) return vec4(0.0);
+                return texture2D(niri_tex, (niri_geo_to_tex * vec3(g, 1.0)).st);
+            }
+            // g: place in the window, size: its px, shown: 0 gone, 1 whole
+            vec4 effect(vec2 g, vec2 size, float shown) {
+                float cell = mix(90.0, 1.0, smoothstep(0.0, 0.9, shown));
+                vec2 id = floor(g * size / cell);
+                vec4 color = cell > 1.5 ? at(clamp((id + 0.5) * cell / size, 0.0, 1.0)) * step(0.0001, at(g).a) : at(g);
+                return color * smoothstep(0.0, 0.25, shown * 1.25 - hash(id) * (1.0 - shown));
+            }
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                return effect(coords_geo.xy, size_geo.xy, 1.0 - niri_clamped_progress);
+            }
+        "
+    }
+}

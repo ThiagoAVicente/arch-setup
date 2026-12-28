@@ -35,6 +35,7 @@ gestures {
 
 layout {
     gaps 10
+    background-color "transparent"
     center-focused-column "never"
 
     preset-column-widths {
@@ -88,15 +89,9 @@ animations {
     overview-open-close {
         spring damping-ratio=0.85 stiffness=700 epsilon=0.0001
     }
-    window-open {
-        duration-ms 250
-        curve "ease-out-expo"
-    }
-    window-close {
-        duration-ms 150
-        curve "ease-out-quad"
-    }
 }
+// Windows opening and closing: one of anims/, set by ~/scripts/niri-anim.sh
+include "anims/tv.kdl"
 screenshot-path "~/Pictures/Screenshots/screenshot_%Y-%m-%d_%H-%M-%S.png"
 
 spawn-at-startup "awww-daemon"
@@ -171,6 +166,19 @@ layer-rule {
     }
 }
 
+// The wallpaper stays still behind all workspaces, so only the windows slide
+// when switching (needs the transparent background-color in layout)
+layer-rule {
+    match namespace="^(awww-daemon|mpvpaper)$"
+    place-within-backdrop true
+}
+overview {
+    backdrop-color "#000000"
+    workspace-shadow {
+        off
+    }
+}
+
 binds {
     Mod+F1 { show-hotkey-overlay; }
 
@@ -203,6 +211,9 @@ binds {
     Mod+Shift+Right { move-column-right-or-to-monitor-right; }
     Mod+Shift+Up    { move-window-up; }
     Mod+Shift+Down  { move-window-down; }
+    // Stack onto the column on that side, or leave the stack that way
+    Mod+Ctrl+Left  { consume-or-expel-window-left; }
+    Mod+Ctrl+Right { consume-or-expel-window-right; }
     Mod+O       { focus-monitor-next; }
     Mod+Shift+O { move-window-to-monitor-next; }
 
