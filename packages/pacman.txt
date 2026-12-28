@@ -48,6 +48,7 @@ hyprlock
 hyprpicker
 hyprpolkitagent
 hyprpwcenter
+imv
 inotify-tools
 intel-media-driver
 intel-ucode
@@ -130,6 +131,7 @@ wl-clipboard
 wl-clip-persist
 wl-mirror
 woff2-font-awesome
+xarchiver
 xdg-desktop-portal
 xdg-desktop-portal-gnome
 xdg-desktop-portal-gtk

@@ -13,6 +13,9 @@ Singleton {
     property var workspaces: []
     // Window id -> window
     property var windows: ({})
+    property bool overviewOpen: false
+    // Screen shares and recordings: { stream_id, kind, target, ... }
+    property var casts: []
 
     readonly property string focusedOutput: workspaces.find(w => w.is_focused)?.output ?? ""
 
@@ -62,6 +65,18 @@ Singleton {
             break
         case "WindowOpenedOrChanged":
             windows = Object.assign({}, windows, { [e.window.id]: e.window })
+            break
+        case "OverviewOpenedOrClosed":
+            overviewOpen = e.is_open
+            break
+        case "CastsChanged":
+            casts = e.casts
+            break
+        case "CastStartedOrChanged":
+            casts = casts.filter(c => c.stream_id !== e.cast.stream_id).concat([e.cast])
+            break
+        case "CastStopped":
+            casts = casts.filter(c => c.stream_id !== e.stream_id)
             break
         case "WindowClosed": {
             const next = Object.assign({}, windows)

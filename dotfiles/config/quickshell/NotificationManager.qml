@@ -47,6 +47,7 @@ Scope {
         actionsSupported: true
 
         onNotification: notification => {
+            Root.NotifLog.add(notification, Root.State.notificationsMuted)
             if (Root.State.notificationsMuted) {
                 notification.dismiss()
                 return

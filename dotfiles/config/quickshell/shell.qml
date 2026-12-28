@@ -14,6 +14,7 @@ ShellRoot {
     id: shell
 
     Bar { id: bar }
+    Dim {}
     Desktop { id: desktop; yieldKeyboard: shell.activeModal !== "" }
 
     // Warm the app index and icon theme at startup. DesktopEntries scans
@@ -21,6 +22,7 @@ ShellRoot {
     // ~200ms of scanning (and rebuilds its list once per entry found).
     Component.onCompleted: {
         DesktopEntries.applications
+        Root.ClipStore.entries // starts the clipboard watcher
         Quickshell.iconPath("application-x-executable")
     }
     NotificationManager {}
@@ -36,7 +38,8 @@ ShellRoot {
     // Outgoing drawer kept loaded until the incoming one is on screen
     property string handoffModal: ""
     function drawerLoader(name) {
-        return ({ launcher: launcherLoader, todo: todoLoader, wallpaper: wallpaperLoader, quick: quickLoader })[name] ?? null
+        return ({ launcher: launcherLoader, todo: todoLoader, wallpaper: wallpaperLoader, quick: quickLoader,
+            clipboard: clipboardLoader, notifications: notificationsLoader })[name] ?? null
     }
     function toggleModal(name) {
         if (name === handoffModal) return
@@ -57,9 +60,10 @@ ShellRoot {
     function seedMorph(item) {
         if (item.surface) {
             const out = drawerLoader(handoffModal)?.item
-            // Only morph within one monitor; across monitors the old drawer
+            // Only morph in place; at another spot or monitor the old drawer
             // drains on its screen while the new one drips on the other
             const same = out && out.surface && out.surface.screen === item.surface.screen
+                && out.surface.centerX === item.surface.centerX
             item.surface.fromW = same ? morphW : 0
             item.surface.fromH = same ? morphH : 0
             if (same) out.surface.handOff(item.surface.fullW, item.surface.fullH)
@@ -115,6 +119,35 @@ ShellRoot {
         onLoaded: if (item) { shell.seedMorph(item); item.toggle() }
     }
 
+    Loader {
+        id: clipboardLoader
+        active: shell.activeModal === "clipboard" || shell.handoffModal === "clipboard"
+        sourceComponent: Clipboard {
+            onVisibleChanged: if (!visible) shell.modalClosed("clipboard")
+        }
+        onLoaded: if (item) { shell.seedMorph(item); item.toggle() }
+    }
+    Loader {
+        id: notificationsLoader
+        active: shell.activeModal === "notifications" || shell.handoffModal === "notifications"
+        sourceComponent: NotificationCentre {
+            onVisibleChanged: if (!visible) shell.modalClosed("notifications")
+        }
+        onLoaded: if (item) { shell.seedMorph(item); item.toggle() }
+    }
+    Loader {
+        id: keysLoader
+        active: shell.activeModal === "keys"
+        sourceComponent: Keybinds {
+            onVisibleChanged: if (!visible) shell.modalClosed("keys")
+        }
+        onLoaded: if (item) item.toggle()
+    }
+    Connections {
+        target: Root.State
+        function onDrawerRequested(name) { shell.toggleModal(name) }
+    }
+
     Process {
         id: ipcServer
         running: true
@@ -123,7 +156,7 @@ ShellRoot {
         stdout: SplitParser {
             onRead: data => {
                 const cmd = data.trim()
-                if (["launcher", "wallpaper", "powermenu", "todo", "quick"].includes(cmd)) shell.toggleModal(cmd)
+                if (["launcher", "wallpaper", "powermenu", "todo", "quick", "clipboard", "notifications", "keys"].includes(cmd)) shell.toggleModal(cmd)
                 else if (cmd === "bar") bar.toggleBar()
                 else if (cmd === "desktop") desktop.toggle()
                 else if (cmd === "colors") bar.togglePopout("colors", Root.BarLayout.focusedScreen())

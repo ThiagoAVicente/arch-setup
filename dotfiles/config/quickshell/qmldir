@@ -11,6 +11,8 @@ singleton Niri 1.0 Niri.qml
 singleton Lyrics 1.0 Lyrics.qml
 singleton IconMaps 1.0 IconMaps.qml
 singleton NotifTimeout 1.0 NotifTimeout.qml
+singleton NotifLog 1.0 NotifLog.qml
+singleton ClipStore 1.0 ClipStore.qml
 Bar 1.0 Bar.qml
 NotificationManager 1.0 NotificationManager.qml
 OSD 1.0 OSD.qml
@@ -19,5 +21,12 @@ WallpaperSelector 1.0 WallpaperSelector.qml
 PowerMenu 1.0 PowerMenu.qml
 Todo 1.0 Todo.qml
 Desktop 1.0 Desktop.qml
+Dim 1.0 Dim.qml
+Drawer 1.0 Drawer.qml
+DrawerHeader 1.0 DrawerHeader.qml
+TextButton 1.0 TextButton.qml
+Clipboard 1.0 Clipboard.qml
+Keybinds 1.0 Keybinds.qml
+NotificationCentre 1.0 NotificationCentre.qml
 QuickAccess 1.0 QuickAccess.qml
 LiquidSurface 1.0 LiquidSurface.qml

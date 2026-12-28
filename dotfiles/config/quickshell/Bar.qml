@@ -419,6 +419,7 @@ Scope {
                             }
                         }
 
+                        DrawerButton { Layout.alignment: Qt.AlignCenter; icon: "\u{f003b}"; opens: "launcher" }
                         ClockCalendarWidget {
                             Layout.alignment: Qt.AlignCenter
                             vertical: perScreen.vertical
@@ -447,6 +448,7 @@ Scope {
                         columnSpacing: 2
 
                         CameraWidget { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
+                        CastWidget { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         RecordingWidget { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         SystemTrayWidget { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         Item { Layout.preferredWidth: perScreen.vertical ? 1 : 10; Layout.preferredHeight: perScreen.vertical ? 10 : 1 }
@@ -473,6 +475,7 @@ Scope {
                             popoutOpen: barScope.openPopout === "colors" && barScope.popoutScreen === perScreen.modelData
                             onTogglePopout: barScope.togglePopout("colors", perScreen.modelData)
                         }
+                        DrawerButton { Layout.alignment: Qt.AlignCenter; icon: "\u{f0625}"; opens: "keys" }
                         NotificationsToggle { Layout.alignment: Qt.AlignCenter; vertical: perScreen.vertical }
                         DisplaysWidget {
                             Layout.alignment: Qt.AlignCenter

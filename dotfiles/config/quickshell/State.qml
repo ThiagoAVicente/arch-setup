@@ -47,6 +47,12 @@ QtObject {
     }
     property string appliedWallpaper: ""
     property bool barHidden: false
+    // Open or close a drawer from the bar (shell.qml does it)
+    signal drawerRequested(string name)
+    // The bars' notification buttons, and the one just clicked: the centre
+    // opens under it (NotificationCentre.qml)
+    property var bells: []
+    property var clickedBell: null
     // Where open drawers/popouts meet the bar, so the music lip can part
     // around them: { key: { screen, c (centre along the edge, screen px), half } }
     property var holes: ({})
