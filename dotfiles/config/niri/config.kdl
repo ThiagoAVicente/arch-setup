@@ -184,6 +184,11 @@ overview {
     }
 }
 
+// Super+F1 shows the keybinds instead
+hotkey-overlay {
+    skip-at-startup
+}
+
 binds {
     Mod+F1 hotkey-overlay-title="Keybinds" { spawn-sh "~/scripts/qs-cmd.sh keys"; }
 
