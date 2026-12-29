@@ -275,7 +275,6 @@ See [Keybindings](docs/keybindings.md) for the full list.
 | [niri Configuration](docs/niri.md) | Layout, monitors, animations |
 | [Keybindings](docs/keybindings.md) | Full keyboard shortcuts reference |
 | [Steam Launch Options](docs/steam.md) | NVIDIA GPU launch options for Steam games |
-| [LSPs (**needed for helix**) ](docs/lsp-helix.md) | NVIDIA GPU launch options for Steam games |
 ## License
 
 MIT License - See [LICENSE](LICENSE) file for details.
