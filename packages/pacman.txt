@@ -43,11 +43,8 @@ gnome-keyring
 gst-plugin-pipewire
 htop
 hypridle
-hyprland
 hyprlock
-hyprpicker
 hyprpolkitagent
-hyprpwcenter
 imv
 inotify-tools
 intel-media-driver
@@ -135,7 +132,6 @@ xarchiver
 xdg-desktop-portal
 xdg-desktop-portal-gnome
 xdg-desktop-portal-gtk
-xdg-desktop-portal-hyprland
 xorg-xrandr 
 xorg-xwayland
 xwayland-satellite

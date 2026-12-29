@@ -185,7 +185,7 @@ The setup script automatically handles:
 
 ### Core System
 - **Display Protocol**: Wayland
-- **Compositor**: niri (Hyprland is installed too)
+- **Compositor**: niri
 - **Display Manager**: ly (TTY-based)
 - **Shell**: Zsh with Starship prompt
 - **Terminal**: kitty
@@ -272,7 +272,7 @@ See [Keybindings](docs/keybindings.md) for the full list.
 |-------|-------------|
 | [Post-Installation](docs/post-install.md) | Final steps after setup |
 | [GPU Drivers](docs/gpu.md) | Install Intel/NVIDIA GPU drivers |
-| [niri Configuration](docs/niri.md) | Layout, monitors, animations and the two branches |
+| [niri Configuration](docs/niri.md) | Layout, monitors, animations |
 | [Keybindings](docs/keybindings.md) | Full keyboard shortcuts reference |
 | [Steam Launch Options](docs/steam.md) | NVIDIA GPU launch options for Steam games |
 | [LSPs (**needed for helix**) ](docs/lsp-helix.md) | NVIDIA GPU launch options for Steam games |

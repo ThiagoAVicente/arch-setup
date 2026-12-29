@@ -4,8 +4,6 @@ claude-code
 claude-desktop
 envycontrol
 fogwall
-grimblast-git
-hyprexpose-git
 jump
 mpvpaper
 protonup-qt-bin

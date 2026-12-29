@@ -39,10 +39,3 @@ set up from the Displays button on the bar.
 ~/scripts/niri-anim.sh demo       # show each one
 ~/scripts/niri-anim.sh fire       # use one
 ```
-
-## niri and Hyprland on one machine
-
-Both are installed, and ly lets you pick at login. The niri setup lives on the
-`niri` branch and the Hyprland one on `master`: `scripts/session-branch.sh`
-switches `~/installation` to the right one at login. It does not switch when
-there are uncommitted changes, and shows a notification instead.
