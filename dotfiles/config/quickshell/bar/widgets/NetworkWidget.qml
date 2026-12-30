@@ -9,23 +9,28 @@ Item {
     property bool vertical: false
     property bool popoutOpen: false
     property int ssidMax: 12
+    property bool vpn: false
     signal togglePopout()
 
     // Vertical: icon-only pill at fixed 30px; Horizontal: sized to content
     implicitWidth: root.vertical ? 30 : row.implicitWidth + 14
-    implicitHeight: 24
+    implicitHeight: root.vertical && root.vpn ? 46 : 24
 
     // Background pill
     Rectangle {
-        anchors.fill: parent; radius: height / 2
+        anchors.fill: parent; radius: Math.min(width, height) / 2
         color: root.popoutOpen ? Root.Theme.barAccent
             : hovMa.containsMouse ? Root.Theme.barHover : "transparent"
         Behavior on color { ColorAnimation { duration: 150 } }
     }
 
-    Row {
+    Grid {
         id: row
         anchors.centerIn: parent
+        rows: root.vertical ? -1 : 1
+        columns: root.vertical ? 1 : -1
+        verticalItemAlignment: Grid.AlignVCenter
+        horizontalItemAlignment: Grid.AlignHCenter
         spacing: 6
 
         Text {
@@ -35,7 +40,6 @@ Item {
                 : hovMa.containsMouse ? Root.Theme.barAccent : Root.Theme.barSubtext
             font.family: Root.Theme.fontIcon
             font.pixelSize: Root.Theme.iconSize
-            anchors.verticalCenter: parent.verticalCenter
 
             Behavior on color { ColorAnimation { duration: 150 } }
 
@@ -61,9 +65,16 @@ Item {
             font.pixelSize: Root.Theme.textMd
             elide: Text.ElideRight
             maximumLineCount: 1
-            anchors.verticalCenter: parent.verticalCenter
 
             Behavior on color { ColorAnimation { duration: 150 } }
+        }
+
+        Text {
+            visible: root.vpn
+            text: "\u{f099d}" // md-shield-lock
+            color: root.popoutOpen ? Root.Theme.barInverse : Root.Theme.ok
+            font.family: Root.Theme.fontIcon
+            font.pixelSize: Root.Theme.iconSize
         }
     }
 
@@ -109,6 +120,17 @@ Item {
         }
     }
 
+    // OpenVPN and the like are "vpn"; WireGuard, Proton's included, has its own type
+    Process {
+        id: vpnProc
+        command: ["sh", "-c", "nmcli -t -f TYPE,STATE connection show --active | grep -qE '^(vpn|wireguard):activated$'"]
+        onExited: code => root.vpn = code === 0
+    }
+    function refresh() {
+        statusProc.running = false; statusProc.running = true
+        vpnProc.running = true
+    }
+
     // Event-driven: subscribe to NetworkManager events (replaces 15s poll)
     Process {
         running: true
@@ -119,12 +141,12 @@ Item {
     Timer {
         id: netRefreshDebounce
         interval: 800
-        onTriggered: { statusProc.running = false; statusProc.running = true }
+        onTriggered: root.refresh()
     }
 
     // Fallback slow poll (30s) in case monitor misses events
     Timer {
         interval: 30000; running: true; repeat: true; triggeredOnStart: true
-        onTriggered: { statusProc.running = false; statusProc.running = true }
+        onTriggered: root.refresh()
     }
 }
